@@ -1,13 +1,13 @@
 // Canvas timeline, three lanes: waveform seek bar, loop bands (terracotta),
 // tempo map (slate). Handles scrubbing, click-to-activate, edge-drag resize of
 // the active loop, drag-to-create, and tempo markers (click to add/edit, drag to move).
-import { state, on } from './state.js';
-import { player } from './player.js';
-import { createLoop, setLoopBounds, commitLoop } from './loops.js';
-import { sortedMarkers, addMarker, updateMarker, moveMarker, commitMarkers, deleteMarker, MIN_BPM, MAX_BPM } from './tempo.js';
-import { metronome } from './metronome.js';
-import { resamplePeaks } from './audio-math.js';
-import { clamp, el, icon } from './format.js';
+import { state, on } from '../core/state.js';
+import { player } from '../core/player.js';
+import { createLoop, setLoopBounds, commitLoop } from '../core/loops.js';
+import { sortedMarkers, addMarker, updateMarker, moveMarker, commitMarkers, deleteMarker, MIN_BPM, MAX_BPM } from '../core/tempo.js';
+import { metronome } from '../core/metronome.js';
+import { resamplePeaks } from '../core/audio-math.js';
+import { clamp, el, icon } from '../core/format.js';
 
 const PAD = 14;
 const BAR_Y = 8, BAR_H = 44;

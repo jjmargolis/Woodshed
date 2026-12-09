@@ -4,8 +4,8 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { JsonStore } = require('../src/main/store');
-const schema = require('../src/main/schema');
+const { JsonStore } = require('../src/platform/electron/store');
+const schema = require('../src/platform/electron/schema');
 
 function loadWith(defaults, migrations, contents, fillDefaults = false) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'woodshed-schema-'));

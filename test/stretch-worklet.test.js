@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const SR = 44100;
-const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'stretch-worklet.js'), 'utf8');
+const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'core', 'stretch-worklet.js'), 'utf8');
 
 function makeProcessor() {
   let Proc = null;

@@ -1,9 +1,9 @@
 // Tempo-map panel for the current track: one row per marker (time, BPM, label,
 // delete). Clicking a row jumps the playhead to that marker.
-import { state, on } from './state.js';
-import { player } from './player.js';
-import { sortedMarkers, updateMarker, deleteMarker, MIN_BPM, MAX_BPM } from './tempo.js';
-import { el, fmtTime, icon } from './format.js';
+import { state, on } from '../core/state.js';
+import { player } from '../core/player.js';
+import { sortedMarkers, updateMarker, deleteMarker, MIN_BPM, MAX_BPM } from '../core/tempo.js';
+import { el, fmtTime, icon } from '../core/format.js';
 
 export function initTempoManager(root) {
   function row(m) {

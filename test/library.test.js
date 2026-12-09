@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { scan } = require('../src/main/library');
+const { scan } = require('../src/platform/electron/library');
 
 test('scan finds mp3s recursively with relative forward-slash keys', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'woodshed-lib-'));

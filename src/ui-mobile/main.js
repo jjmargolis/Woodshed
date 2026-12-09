@@ -10,6 +10,7 @@ import { rescan } from './scan.js';
 import { initLibrary } from './library-view.js';
 import { initSongs } from './songs-view.js';
 import { initPlayer } from './player-view.js';
+import './system.js';
 
 async function boot() {
   const [settings, library] = await Promise.all([api.getSettings(), api.getLibrary()]);

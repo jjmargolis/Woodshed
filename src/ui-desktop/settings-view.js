@@ -1,10 +1,10 @@
 // Settings overlay: library folder, skip increments, hotkey bindings with
 // press-to-capture fields and inline registration errors.
-import { state, api, on, saveSettings } from './state.js';
+import { state, api, on, saveSettings } from '../core/state.js';
 import { actionList, applyHotkeys } from './hotkeys.js';
 import { keyToAccelerator } from './accelerator.js';
 import { rescan } from './library-view.js';
-import { el, icon } from './format.js';
+import { el, icon } from '../core/format.js';
 
 export function initSettings(root, openBtn) {
   openBtn.innerHTML = icon('gear');

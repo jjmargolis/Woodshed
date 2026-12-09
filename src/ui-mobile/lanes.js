@@ -34,7 +34,6 @@ const BAR_ROW = 16;        // bar plus the gap to the next row
 const BAR_SLOP = 14;       // px beyond a bar that still counts as a tap on it
 const TAP_SLOP = 8;        // px a finger may wander and still be a tap
 const MIN_SPAN = 2;        // seconds; the tightest zoom
-const CONTEXT = 0.25;      // share of a loop's length shown on each side when framing it
 
 function fit(canvas) {
   const dpr = window.devicePixelRatio || 1;
@@ -93,9 +92,13 @@ export function initLanes(overview, lane, { visible, onFrame }) {
     schedule();
   }
   const showAll = () => setView(0, dur());
-  function frameLoop(l) {
+  // Selecting a loop never changes the zoom. If the loop is wholly off screen (picked from
+  // the overview or the loops sheet), the view pans at its current zoom to bring it in:
+  // centered when it fits, otherwise with its start near the left edge.
+  function reveal(l) {
+    if (l.endSec > view.t0 && l.startSec < view.t1) return;
     const len = l.endSec - l.startSec;
-    setView(l.startSec - len * CONTEXT, len * (1 + 2 * CONTEXT));
+    setView(len <= span() ? (l.startSec + l.endSec - span()) / 2 : l.startSec - span() * 0.1, span());
   }
 
   // ---- drawing ----
@@ -403,11 +406,11 @@ export function initLanes(overview, lane, { visible, onFrame }) {
   // ---- reacting to the core ----
   on('track', () => {
     lastActiveId = player.activeLoop?.id || null;
-    if (player.activeLoop && dur()) frameLoop(player.activeLoop); else showAll();
+    showAll();
   });
   on('loop', () => {
     const l = player.activeLoop;
-    if (l && l.id !== lastActiveId) frameLoop(l);
+    if (l && l.id !== lastActiveId) reveal(l);
     lastActiveId = l?.id || null;
     schedule();
   });

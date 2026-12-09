@@ -2,11 +2,11 @@
 // Global mode: main registers system-wide shortcuts and sends 'hotkey' events.
 // In-window mode: this module matches keydown itself. The "hotkeys on/off"
 // binding stays registered globally either way so the toggle always works.
-import { state, api, emit, on, saveSettings, toggleFavorite } from './state.js';
-import { player } from './player.js';
-import { metronome } from './metronome.js';
+import { state, api, emit, on, saveSettings, toggleFavorite } from '../core/state.js';
+import { player } from '../core/player.js';
+import { metronome } from '../core/metronome.js';
 import { keyToAccelerator } from './accelerator.js';
-import { el, icon } from './format.js';
+import { el, icon } from '../core/format.js';
 
 const SKIP_RE = /^skip(Forward|Back):([\d.]+)$/;
 const SPEED_RE = /^speed:([\d.]+)$/;

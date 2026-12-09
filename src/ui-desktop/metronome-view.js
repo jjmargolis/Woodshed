@@ -1,11 +1,11 @@
 // Metronome panel: the one skeuomorphic element (a wooden pendulum body with a
 // swinging arm), plus BPM slider/field/tap, beats-per-bar, start/stop, mute, sync,
 // and the effective tempo when the track is slowed down.
-import { on } from './state.js';
-import { metronome } from './metronome.js';
-import { player } from './player.js';
-import { MIN_BPM, MAX_BPM } from './tempo.js';
-import { el, icon } from './format.js';
+import { on } from '../core/state.js';
+import { metronome } from '../core/metronome.js';
+import { player } from '../core/player.js';
+import { MIN_BPM, MAX_BPM } from '../core/tempo.js';
+import { el, icon } from '../core/format.js';
 
 const PENDULUM = `
 <svg class="pendulum" viewBox="0 0 120 210" aria-hidden="true">

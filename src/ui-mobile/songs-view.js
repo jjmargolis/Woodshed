@@ -1,6 +1,6 @@
 // Settings > Songs: the only place that decides which tracks the app shows (ANDROID.md §4.2).
 // Edits are staged and take effect on Apply; leaving without it discards them.
-import { state, on, emit, saveSettings, el } from './core.js';
+import { state, api, on, emit, saveSettings, el } from './core.js';
 import { back } from './nav.js';
 import { allFiles, probeDurations } from './scan.js';
 import { chooseMusicFolder } from './library-view.js';
@@ -53,7 +53,8 @@ export function initSongs() {
   }
 
   function render() {
-    folderPath.textContent = state.settings.libraryRoot || 'Not chosen';
+    const root = state.settings.libraryRoot;
+    folderPath.textContent = root ? (api.folderLabel?.(root) ?? root) : 'Not chosen';
     const terms = text.split(/\s+/).filter(Boolean);
     const groups = new Map();
     for (const f of allFiles()) {

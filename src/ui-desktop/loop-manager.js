@@ -1,8 +1,8 @@
 // Saved-loops panel for the current track: rename, recolor, delete, activate.
-import { state, on } from './state.js';
-import { player } from './player.js';
-import { updateLoop, deleteLoop } from './loops.js';
-import { el, fmtTime, icon } from './format.js';
+import { state, on } from '../core/state.js';
+import { player } from '../core/player.js';
+import { updateLoop, deleteLoop } from '../core/loops.js';
+import { el, fmtTime, icon } from '../core/format.js';
 
 export function initLoopManager(root) {
   function row(l) {

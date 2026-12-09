@@ -1,9 +1,9 @@
 // Left pane: scan status, search/folder/favorite filters, sortable track list.
 // Also owns duration probing for tracks that haven't been opened yet.
-import { state, api, on, emit, entry, fingerprint, isModified, toggleFavorite, saveLibrary } from './state.js';
-import { player } from './player.js';
-import { el, fmtTime, icon } from './format.js';
-import { precomputeWaveforms } from './waveform.js';
+import { state, api, on, emit, entry, fingerprint, isModified, toggleFavorite, saveLibrary } from '../core/state.js';
+import { player } from '../core/player.js';
+import { el, fmtTime, icon } from '../core/format.js';
+import { precomputeWaveforms } from '../core/waveform.js';
 
 export async function rescan() {
   state.scanning = true;
