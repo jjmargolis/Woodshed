@@ -7,7 +7,7 @@ import { rescan } from './scan.js';
 import { session } from './session.js';
 import { initLanes } from './lanes.js';
 import { initLoopsSheet } from './loops-sheet.js';
-import { icon, iconButton, fmtTenths, snackbar } from './ui.js';
+import { icon, iconButton, fmtTenths, snackbar, fleuron } from './ui.js';
 import { removeLoop } from './remove-loop.js';
 
 const QUICK_LOOP_SEC = [5, 10, 20];
@@ -38,8 +38,8 @@ export function initPlayer() {
     toggle('Keep awake', 'keepAwake', true),
     toggle('Haptics', 'haptics', true),
     toggle('Diagnostics', 'diagnostics', false));
-  const appbar = el('header', { class: 'appbar' },
-    iconButton('back', 'Back', back), title,
+  const appbar = el('header', { class: 'appbar trailing' },
+    iconButton('back', 'Back', back), title, fleuron('end-small'),
     iconButton('more', 'More', () => { menu.hidden = !menu.hidden; }), menu);
 
   // ---- timeline ----
@@ -76,7 +76,7 @@ export function initPlayer() {
       render();
     },
   });
-  const readout = el('div', { class: 'readout' }, time, speed, allBtn, loopChip, deleteBtn);
+  const readout = el('div', { class: 'readout' }, time, speed, fleuron('end'), allBtn, loopChip, deleteBtn);
 
   // ---- nudge row ----
   const edgeLabel = el('button', {

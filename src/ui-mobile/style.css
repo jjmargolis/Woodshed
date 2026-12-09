@@ -125,7 +125,16 @@ button { touch-action: manipulation; cursor: pointer; }
 /* In a title bar the sprig sits on the screen's centre line, whatever stands either side. The
    two bars that carry it have short fixed titles, so it cannot meet the text. */
 .appbar.ornate .fleuron.inline { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); container-type: normal; }
-.group .meta { flex: 0 1 auto; }
+.group .meta, .appbar.trailing h1 { flex: 0 1 auto; }
+/* End: the same bargain as inline, but set against the right-hand edge of the gap. */
+.fleuron.end, .fleuron.end-small { flex: 1 1 0; min-width: 0; align-self: center; justify-content: flex-end; color: var(--ink-soft); container-type: inline-size; }
+.fleuron.end svg { width: 69px; }
+.fleuron.end-small svg { width: 27px; }
+@container (max-width: 96px) { .fleuron.end svg { display: none; } }
+@container (max-width: 48px) { .fleuron.end-small svg { display: none; } }
+.appbar .fleuron.end-small { padding-right: 4px; }
+/* An emptied slot must not cost its neighbours the row's gap. */
+.readout .fleuron.end { margin-left: -8px; }
 .group .btn { flex: none; }
 .peek-label { align-items: center; }
 .sheet .empty { padding: 34px 32px 40px; }

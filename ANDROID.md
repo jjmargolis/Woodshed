@@ -205,7 +205,9 @@ of a list, and the same vine at rule size under a confirm dialog's title and the
 sheet's hint. A single scroll of that vine either side of a lozenge fills the spare width of
 the Library and Songs title bars, the folder headers and the Loops bar, and is left out where
 the text needs the room. They are ornament only (no input, hidden from screen readers), drawn
-in the launcher icon's lines and arcs. On the Player screen only the Loops bar carries one.
+in the launcher icon's lines and arcs. The Player carries three, all outside the waveform and
+the touch targets: the sprig in the Loops bar, a volute with a trailing vine at the right end
+of the time row while no loop chip is in it, and a small volute beside the menu.
 Confirm dialogs are centre-aligned.
 
 ### 4.4 Feedback

@@ -25,10 +25,13 @@ export function iconButton(name, label, onclick) {
 }
 
 // A fleuron in its slot: 'centre' over an empty screen, 'tail' under a list, 'rule' under a
-// heading or hint, 'inline' in the spare width of a bar (it takes what the text leaves and
-// disappears when that is too little). Ornament only, so taps pass through it and screen
-// readers skip it.
-const FLEURON = { centre: FLEURONS.SCROLL, tail: FLEURONS.VINE, rule: FLEURONS.RULE, inline: FLEURONS.SPRIG };
+// heading or hint. Three slots live in the spare width of a bar, take what the text leaves and
+// disappear when that is too little: 'inline' centred, 'end' and 'end-small' against the right.
+// Ornament only, so taps pass through it and screen readers skip it.
+const FLEURON = {
+  centre: FLEURONS.SCROLL, tail: FLEURONS.VINE, rule: FLEURONS.RULE,
+  inline: FLEURONS.SPRIG, end: FLEURONS.TRAIL, 'end-small': FLEURONS.TRAIL_SMALL,
+};
 export function fleuron(slot) {
   return el('div', { class: `fleuron ${slot}`, 'aria-hidden': 'true', html: FLEURON[slot] });
 }
