@@ -6,6 +6,8 @@ sheet music has focus. Electron, vanilla JS, Windows.
 
 See [PLAN.md](PLAN.md) for the roadmap and design decisions, and [SPEC.md](SPEC.md) for the
 engineering specification (architecture, data model, engine contract, invariants).
+The desktop build is frozen at tag `pc-baseline`; current work is the Android port on the
+`android` branch, planned in [ANDROID.md](ANDROID.md).
 
 ## Status
 

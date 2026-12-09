@@ -1,0 +1,190 @@
+# Woodshed — Android plan
+
+Branch `android`. The desktop build is frozen at tag `pc-baseline`; see [PLAN.md](PLAN.md) for
+its roadmap and [SPEC.md](SPEC.md) for the engine contract, both of which still apply to the
+shared core. This document covers only what changes for the phone.
+
+Target device: Samsung Galaxy S24 Ultra (Android 14+, Snapdragon 8 Gen 3, 6.8" at roughly
+384×824 dp portrait, S Pen). Nothing else is tested.
+
+## 1. Decisions
+
+| Question | Decision | Why |
+|---|---|---|
+| Wrapper | Capacitor (Android WebView) | Renderer is vanilla JS + Web Audio + AudioWorklet + Canvas; it runs unchanged in a WebView. The whole engine and loop logic carry over. |
+| Audio engine | Keep Web Audio + WSOLA worklet | Sample-exact loop wraps and pitch-preserving slow-down are already built and tested. Native Media3 is the fallback only if §6 spike 2 fails. |
+| Hotkeys | Dropped on Android | No system-wide hotkeys exist on Android. The in-app keydown path stays in core so a Bluetooth page pedal still works later; it is not a feature of the MVP. |
+| MVP | Looping a passage, with the saved-loop model and its on-screen presentation | Everything else (metronome, tempo map, speed ladder) is phase A4 or later. |
+| Files | Phone-local MP3s via a one-time SAF folder pick | Keeps the relative-path track key, so `library.json` from the PC carries loops across. |
+| Background playback | Yes: foreground service + MediaSession | Screen-off practice and lock-screen controls. |
+| Caches | Waveform peaks: keep. Decoded PCM disk cache: drop. | §5. |
+| Persistence | Same JSON files, same schema, app-private storage | `data/` moves to the app's files dir; backups rotate the same way. |
+| UI | New mobile UI on the shared core, not a responsive squeeze of the desktop UI | §3 explains why the desktop layout cannot be adapted. |
+
+## 2. Architecture
+
+```
+src/core/        shared, platform-free: engine.js, stretch-worklet.js, player.js, loops.js,
+                 state.js, format.js, audio-math.js, waveform.js, pcm.js (disabled on Android)
+src/platform/    one module per platform implementing the window.woodshed contract (SPEC §3.1)
+  electron/      the current preload + main process, unchanged
+  android/       JS side of the Capacitor plugin: SAF scan, file bytes, JSON stores, media session
+src/ui-desktop/  current renderer views, parked
+src/ui-mobile/   new views (§4)
+android/         Capacitor project; one Kotlin plugin, WoodshedPlugin
+```
+
+The contract stays the one in SPEC §3.1 with these Android readings:
+
+- `scanLibrary(root)` — `root` is a persisted SAF tree URI. The plugin walks it with
+  `DocumentFile`, returns `.mp3` entries, `key` = forward-slash path relative to the tree.
+- `readFile(key)` — not a byte copy over the bridge. The plugin returns a `content://` URI and
+  the renderer `fetch()`es it through Capacitor's local server (`convertFileSrc`). Base64 over the
+  bridge for a 10 MB file is the wrong tool.
+- `pcmMeta/pcmChannel/pcmPut` — no-ops that report a miss (§5).
+- `getWaveform/setWaveform` — same as desktop, file in the app's files dir.
+- `applyHotkeys/suspendHotkeys/onHotkey` — absent. The core treats a missing method as "no hotkeys".
+- New: `mediaSession(state)` — pushes play/pause, title, loop name to the foreground service
+  notification; `onMediaAction(cb)` receives play/pause/loop-toggle from notification and headset.
+- New: `keepAwake(bool)`.
+
+The core must not import from `platform/`; it receives the adapter at boot. Vite builds two
+entries (`ui-desktop`, `ui-mobile`) from one config; Capacitor's `webDir` points at the mobile
+output.
+
+## 3. Design review of the current UI, against mobile
+
+Measured against Material 3 touch guidance (48 dp minimum target, 8 dp spacing), the 384 dp
+portrait width, and the fact that the user is holding a fiddle.
+
+| # | Finding | Severity | Resolution |
+|---|---|---|---|
+| 1 | Two-column layout: 340 px library sidebar + player, then a 330 px metronome column. Minimum sensible width is about 1000 px. | Blocker | Library becomes its own screen; player is full-screen. Side-by-side only at ≥ 840 dp (tablet landscape). |
+| 2 | Skip ladders: 6 increments × 2 sides × 3 stacked buttons = 36 controls. Skip buttons are 44 px, quick-loop 20 px, speed buttons 11 px type. | Blocker | Replace with: one skip pair whose increment is a segmented chooser, one quick-loop row, one speed chip row. See §4. |
+| 3 | Timeline is 108 px tall; loop lane 28 px; tempo lane 18 px; loop edge hit zone ±7 px. All below 48 dp. | Blocker | Lanes redrawn at touch scale; edge handles are explicit knobs with 48 dp hit boxes; tempo lane removed from MVP. |
+| 4 | Resolution: a 7-minute track across 360 px is 1.2 s per pixel. Edge placement by drag is hopeless at this scale. | Blocker | Pinch-zoom on the main lane, an overview strip, and per-edge nudge buttons (±1 s, ±0.1 s). Set-A / Set-B at the playhead as the primary way to make a loop. |
+| 5 | Gesture overloading in one canvas: drag on empty lane creates, drag on a band with >4 px movement also creates, click activates, edge drag resizes. On touch this collides with scroll and with finger jitter. | High | Drag-to-create removed. Creation is Set A / Set B or quick loop. The only drags are: scrub on the waveform, the two handles of the active loop, the overview viewport box. |
+| 6 | Affordances rely on hover: cursor shapes and `title` tooltips carry the meaning of every ladder button. | High | Every control gets a visible label or an icon with text. No tooltips. |
+| 7 | Inline `<input>` rename and `<input type=color>` inside list rows; tapping the row and tapping the input compete. The soft keyboard covers the player. | Medium | Loop list becomes a bottom sheet; edit via a sheet with a name field and 8 swatches. |
+| 8 | Fonts load from Google Fonts. | Medium (offline requirement) | Bundle Bitter and IBM Plex Mono as woff2 in the app. |
+| 9 | Two `requestAnimationFrame` loops run forever (timeline draw, readout tick), even when paused or hidden. | Medium (battery) | Draw on state change when paused; run rAF only while playing and visible. |
+| 10 | Terracotta `#B15C36` on parchment `#EAE2D0` is about 3.4:1. Below AA for text. | Medium | Terracotta stays as a fill; text on bands is ink or parchment, never terracotta on parchment. |
+| 11 | Hotkeys toggle, hotkey capture settings, "Ctrl+Alt+H". | n/a | Removed from the mobile UI. |
+| 12 | Metronome pendulum (104×182 px) and tempo lane. | n/a for MVP | Phase A4. |
+| 13 | No handling of system insets, gesture navigation, predictive back, or rotation. | Medium | Edge-to-edge with safe-area padding; back from Player returns to Library; layout defined for both orientations. |
+
+What survives untouched: the loop model and all its rules in `player.js` and `loops.js`. One
+active loop; activating jumps the playhead inside; a manual seek or skip outside the loop turns it
+off unless `constrainSkipToLoop`; quick loop is playhead ± N; minimum 0.2 s; per-loop color;
+`activeLoopId` persisted; session restore; favorites. The redesign changes presentation and
+input, not semantics.
+
+## 4. Mobile MVP design
+
+Portrait first. The phone sits on a music stand; the user's hands are mostly on the instrument.
+Primary actions live in the bottom third.
+
+### 4.1 Screens
+
+**Library.** Search field, favorites filter chip, "with loops" chip, list rows (name, folder,
+duration, star, loop count). Tap opens Player. First launch shows a single "Choose music folder"
+button that opens the SAF picker.
+
+**Player.** Top to bottom:
+
+1. **App bar** (56 dp): back, track name (ellipsis), favorite star, overflow (settings, rescan).
+2. **Overview strip** (40 dp): full-track waveform at low contrast, all saved loops as bands
+   (active one solid, others at 45%), playhead tick, and a hairline box showing the main lane's
+   viewport. Tap a band to activate it. Drag the box to pan when zoomed.
+3. **Main lane** (120 dp): zoomable waveform. Played portion in ink, unplayed in line color.
+   Active loop drawn as a band with two handles, each a 24 dp wide knob extending below the
+   lane, 48 dp hit box. Inactive loops drawn as thin bands at the lane's top edge; tap to
+   activate. Gestures: tap or one-finger drag = seek/scrub (manual, so it releases the loop if
+   it leaves it, same as desktop); drag a handle = resize that edge; pinch = zoom around the
+   focal point; tap a handle without dragging = select that edge, which opens the nudge row.
+   When a loop becomes active the lane zooms to frame it with 25% context on each side.
+4. **Readout row** (32 dp): `m:ss / m:ss` mono, speed if not 1×, loop chip (name and range,
+   tap = loop on/off; same semantics as the desktop loop-status button).
+5. **Nudge row** (48 dp, shown only while an edge is selected): `−1s  −0.1s  [A 1:04.2]  +0.1s  +1s`
+   acting on the selected edge; tap the center label to switch edges. Dismisses on tap outside.
+6. **Loop row** (56 dp): `Set A`, `Set B`, then quick-loop chips `last 5s`, `last 10s`,
+   `last 20s` (increments configurable). Set A with no active loop drops a pending start marker;
+   Set B then creates and activates the loop, named `loop N`. With an active loop, Set A / Set B
+   move that loop's start / end to the playhead. This is the fiddler's path: play, tap A, tap B.
+7. **Transport row** (72 dp): `−skip`, previous, play/pause (72 dp round), next, `+skip`. The skip
+   increment is a segmented chooser above the row: `1  3  5  10` s.
+8. **Speed row** (40 dp): horizontally scrolling chips `1×  0.9  0.8  0.7  0.6  0.5`. Single
+   active; tapping the active one returns to 1×. Same toggle semantics as desktop.
+9. **Loops sheet**: a bottom sheet peeking 48 dp (handle plus active loop name). Expanded: the
+   track's loops sorted by start, each row with color dot, name, range, length; tap to activate;
+   swipe left to delete with undo snackbar; tap the pencil to open the edit sheet (name, 8
+   swatches, delete).
+
+Landscape: timeline block takes the top half at full width; rows 6 to 8 collapse to two rows
+below it; the loops sheet becomes a right-side panel at ≥ 840 dp.
+
+### 4.2 Visual language
+
+Parchment, panel, ink, terracotta, slate: unchanged from PLAN.md. Hairlines instead of shadows.
+Bitter for labels, IBM Plex Mono for every number. Buttons are rectangles with a 1 px ink border
+and a 1 px pressed shift. The play button is the one circle. Light theme only. All text at or
+above 4.5:1 (see finding 10).
+
+### 4.3 Feedback
+
+- Haptic tick on loop create, on activate, and on each loop wrap (Capacitor Haptics, togglable).
+- Snackbar with undo on delete.
+- Notification shows track and active loop name; its actions are play/pause and loop on/off.
+- Keep-screen-awake toggle in the app bar overflow, default on while playing.
+
+## 5. Cache decision
+
+Decoded PCM disk cache (the 1 GB LRU of 16-bit PCM in `data/pcm/`) is **off on Android**.
+
+- A 7-minute stereo track is about 74 MB as 16-bit PCM. The 222-track library would be about
+  15 GB; a 1 GB cap holds 13 tracks, so it only ever helps the handful in rotation.
+- The cache's payoff on PC was turning a 10 to 22 s decode into 1.7 s. The S24 Ultra's SoC should
+  decode an MP3 at well over the 40× realtime seen on PC; spike 1 measures it. If a 7-minute
+  track decodes in under about 6 s the cache buys nothing worth its storage.
+- Moving 74 MB through the Capacitor bridge is slow and allocates twice. A correct
+  implementation would need a native-side cache served over the local scheme, which is real
+  work with no evidence yet that it is needed.
+
+Kept: the waveform peaks cache (1200 bytes per track, 270 KB for the library), so a track's shape
+draws before decode finishes. Kept in memory: the current track's decoded `AudioBuffer` only.
+Revisit only if spike 1 shows decode above 6 s; the fix would then be a native-side cache with a
+256 MB cap, not the PC design.
+
+## 6. Spikes, in order
+
+Each is a day or less and gates what follows.
+
+1. **Engine on the phone.** `npm run build` the current renderer with a stub adapter that
+   implements `window.woodshed` from an `<input type=file>` and in-memory stores. Serve it over
+   the LAN, open in Chrome on the S24. Measure: decode time for the longest track; CPU and
+   dropouts at 0.6× stereo through the worklet for a full loop session; whether exact loop
+   wraps stay click-free. Pass: no dropouts, decode under 6 s.
+2. **Audio with the screen off.** Capacitor scaffold with the same stub, plus a foreground
+   service (`FOREGROUND_SERVICE_MEDIA_PLAYBACK`) and MediaSession. Play, lock the phone, wait
+   five minutes, confirm audio never stopped and the notification controls work. Also confirm
+   with the app excluded from Samsung's "sleeping apps" list and note whether that exclusion is
+   required. Fail: fall back to a native Media3 pipeline for audio, UI stays in the WebView.
+3. **SAF folder walk.** Pick the music folder, walk it, read one file via `convertFileSrc`.
+   Measure walk time for 222 files. Pass: under 2 s cold.
+
+## 7. Phases
+
+- **A0** Spikes 1 to 3.
+- **A1** Platform. Split `src/` into `core/`, `platform/`, `ui-desktop/`, `ui-mobile/` (desktop
+  must still run; `npm start` is the regression test). `WoodshedPlugin` in Kotlin: SAF pick and
+  persist, tree walk, content URIs, JSON file store, backups. Bundle fonts.
+- **A2** Mobile MVP UI per §4: Library, Player, loops sheet, A/B, nudge, quick loop, zoom.
+- **A3** Background: foreground service, MediaSession actions, audio focus (pause on call,
+  resume on regain), keep-awake, haptics.
+- **A4** Later: speed-row refinements, metronome as its own screen, tempo lane, Bluetooth pedal
+  key mapping, dark "workshop at night" theme, `library.json` import from the PC.
+
+## 8. Non-goals for Android v1
+
+No metronome, no tempo map, no hotkeys, no tablet-specific layout beyond the ≥ 840 dp rule,
+no Play Store packaging (sideloaded debug build), no iOS, no formats beyond MP3.
