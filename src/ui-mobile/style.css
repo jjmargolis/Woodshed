@@ -132,7 +132,7 @@ button { touch-action: manipulation; cursor: pointer; }
 
 /* ---- player ---- */
 .player { padding-bottom: calc(var(--safe-b) + var(--touch)); }
-.timeline { flex: 1 1 212px; min-height: 148px; display: flex; flex-direction: column; }
+.timeline { flex: 1 1 238px; min-height: 174px; display: flex; flex-direction: column; }
 .overview { flex: none; width: 100%; height: var(--touch); display: block; touch-action: none; border-bottom: 1px solid var(--line-soft); }
 .lane { flex: 1; min-height: 0; width: 100%; display: block; touch-action: none; }
 

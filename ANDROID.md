@@ -112,7 +112,16 @@ line hint and a "Pick songs" button.
    (active one solid, others at 45%, overlapping loops on separate rows), playhead tick, and a
    hairline box showing the main lane's viewport. Tap a band to activate it. Drag the box to
    pan when zoomed; tap outside it to move it there.
-3. **Main lane** (takes the spare height, 100 dp minimum): zoomable waveform. Played portion in
+3. **Main lane** (takes the spare height, 100 dp minimum). Across its top, a 26 dp **time
+   ruler**: a tape of ink-outlined, alternately shaded cells on the same time-to-pixel mapping
+   as the waveform, so it scrolls and scales with it. Each cell has its length written inside
+   (`1s`, `5s`, `15s`, `30s`, `1m`) when it is wide enough. Cell sizes each divide the next, so
+   coarser blocks start and end on finer boundaries. On zoom-out a size's boxes hold until its
+   cells are 9 dp wide; then the next size up becomes the boxes and the smaller size stays as
+   ticks along the bottom edge, fading out by 6 dp. Zoomed in, each cell gains half-second ticks from
+   48 dp per second and tenth-second ticks from 160. Milestones replace a label row: every
+   so many cells (at least 64 dp apart) a bold line runs from the ruler down through the
+   waveform with its `m:ss` written against it. Below the ruler, the zoomable waveform. Played portion in
    ink, unplayed in line color. Under the waveform, every loop is a bar; loops that overlap in
    time sit on separate rows (first-fit by start time, at most 4 rows). Tap a bar to activate
    its loop. The active loop tints the waveform and carries two knobs, A and B, in a 48 dp
