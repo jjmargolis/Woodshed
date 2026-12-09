@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Personal practice-along music player: play a track, loop the hard parts, don't lose your place.",
-  "main": "src/main/main.js",
+  "main": "src/platform/electron/main.js",
   "scripts": {
     "start": "vite build && electron .",
     "build": "vite build",

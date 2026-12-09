@@ -4,7 +4,7 @@
 // device is pulling audio, so "audio ran" short of "hidden for" means playback stalled.
 // Reports are kept in localStorage and the banner lists the recent ones, so dismissing it
 // loses nothing.
-import { audioContext as ctx } from '../../src/renderer/engine.js';
+import { audioContext as ctx } from '../../src/core/engine.js';
 
 const HISTORY_KEY = 'woodshed-spike:lock-reports';
 const HISTORY_SHOWN = 4;

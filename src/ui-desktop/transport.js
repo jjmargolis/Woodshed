@@ -1,9 +1,9 @@
 // Now-playing header, transport buttons, skip / speed / quick-loop ladders,
 // time readout and active-loop status.
-import { state, on, toggleFavorite, isModified, fileByKey } from './state.js';
-import { player } from './player.js';
-import { quickLoop } from './loops.js';
-import { el, fmtTime, icon } from './format.js';
+import { state, on, toggleFavorite, isModified, fileByKey } from '../core/state.js';
+import { player } from '../core/player.js';
+import { quickLoop } from '../core/loops.js';
+import { el, fmtTime, icon } from '../core/format.js';
 
 export function initTransport(root, header) {
   const readout = el('div', { class: 'readout mono' });

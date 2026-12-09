@@ -28,7 +28,7 @@ npm start
 
 `npm start` builds the renderer with Vite and launches Electron. During development run
 `npm run watch` in one terminal and `npm run electron` in another, then reload the window
-(Ctrl+R) after edits to renderer code. Changes to `src/main/` need an app restart.
+(Ctrl+R) after edits to UI or core code. Changes to `src/platform/electron/` need an app restart.
 
 ```bash
 npm run shortcut
@@ -48,28 +48,34 @@ conversion.
 ## Layout
 
 ```
-src/main/        Electron main process
-  main.js        window, IPC handlers, store wiring
-  schema.js      defaults + migrations for settings.json and library.json
-  store.js       versioned JSON store: atomic write, debounced autosave, migrations, backups
-  library.js     recursive .mp3 scan
-  hotkeys.js     globalShortcut registration with per-binding status
-src/preload.js   contextBridge API exposed to the renderer as window.woodshed
-src/renderer/    UI (built by Vite into dist/renderer)
-  engine.js      Web Audio playback: decode, position tracking, transport messages
-  stretch-worklet.js  AudioWorklet: WSOLA time-stretch, exact loop wraps, direct copy at 1×
-  player.js      transport semantics: load/seek/skip/speed, loop activation, position autosave
-  loops.js       loop create/resize/rename/delete
-  tempo.js       tempo-map markers
-  metronome.js   click scheduler, tap tempo, sync to tempo map, speed scaling
-  waveform.js    waveform cache + background precompute
-  audio-math.js  pure helpers: bpmAt, peaks, tap tempo
-  timeline.js    canvas: waveform seek bar, loop lane, tempo lane, marker editor
+src/core/              shared by desktop and Android; knows no platform
+  engine.js            Web Audio playback: decode, position tracking, transport messages
+  stretch-worklet.js   AudioWorklet: WSOLA time-stretch, exact loop wraps, direct copy at 1×
+  player.js            transport semantics: load/seek/skip/speed, loop activation, position autosave
+  loops.js             loop create/resize/rename/delete
+  state.js             app state, events, the window.woodshed handle
+  tempo.js             tempo-map markers
+  metronome.js         click scheduler, tap tempo, sync to tempo map, speed scaling
+  waveform.js          waveform cache + background precompute
+  pcm.js               decoded-audio cache client
+  audio-math.js        pure helpers: bpmAt, peaks, tap tempo
+src/platform/electron/ Electron main process and preload: window.woodshed on the desktop
+  main.js              window, IPC handlers, store wiring
+  preload.js           contextBridge API exposed to the UI as window.woodshed
+  schema.js            defaults + migrations for settings.json and library.json
+  store.js             versioned JSON store: atomic write, debounced autosave, migrations, backups
+  library.js           recursive .mp3 scan
+  hotkeys.js           globalShortcut registration with per-binding status
+src/platform/android/  window.woodshed on Android, over the Capacitor plugin (ANDROID.md)
+src/ui-desktop/        desktop UI (built by Vite into dist/desktop)
+  timeline.js          canvas: waveform seek bar, loop lane, tempo lane, marker editor
   *-view.js, transport.js, loop-manager.js, tempo-manager.js   DOM views
-  accelerator.js KeyboardEvent → Electron accelerator string
-scripts/         make-shortcut.ps1
-data/            runtime data, gitignored (see below)
-test/            node:test suites
+  accelerator.js       KeyboardEvent → Electron accelerator string
+src/ui-mobile/         phone UI (ANDROID.md §4)
+android/               Capacitor Android project
+scripts/               make-shortcut.ps1
+data/                  runtime data, gitignored (see below)
+test/                  node:test suites
 ```
 
 ## Data files

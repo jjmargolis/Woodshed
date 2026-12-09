@@ -8,7 +8,7 @@ const hotkeys = require('./hotkeys');
 const schema = require('./schema');
 const { PcmCache } = require('./pcm-cache');
 
-const ROOT = path.join(__dirname, '..', '..');
+const ROOT = path.join(__dirname, '..', '..', '..');
 const DATA_DIR = path.join(ROOT, 'data');
 
 const settings = new JsonStore({
@@ -46,12 +46,12 @@ function createWindow() {
     backgroundColor: '#EAE2D0',
     autoHideMenuBar: true,
     webPreferences: {
-      preload: path.join(__dirname, '..', 'preload.js'),
+      preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       autoplayPolicy: 'no-user-gesture-required',
     },
   });
-  win.loadFile(path.join(ROOT, 'dist', 'renderer', 'index.html'));
+  win.loadFile(path.join(ROOT, 'dist', 'desktop', 'index.html'));
   const saveBounds = () => {
     if (!win || win.isMaximized() || win.isMinimized()) return;
     settings.update((s) => { s.windowBounds = win.getBounds(); });

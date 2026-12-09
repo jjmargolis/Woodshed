@@ -1,4 +1,4 @@
-import { state, api, fileByKey } from './state.js';
+import { state, api, fileByKey } from '../core/state.js';
 import { initLibrary, rescan } from './library-view.js';
 import { initTransport } from './transport.js';
 import { initTimeline } from './timeline.js';
@@ -7,7 +7,7 @@ import { initTempoManager } from './tempo-manager.js';
 import { initMetronome } from './metronome-view.js';
 import { initSettings } from './settings-view.js';
 import { initHotkeys } from './hotkeys.js';
-import { player } from './player.js';
+import { player } from '../core/player.js';
 
 async function boot() {
   const [settings, library] = await Promise.all([api.getSettings(), api.getLibrary()]);

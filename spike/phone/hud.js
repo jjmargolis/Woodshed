@@ -2,7 +2,7 @@
 // and audio dropouts via AudioContext.playbackStats (Chrome 146+; older builds exposed it as
 // playoutStats). "Reset" snapshots the counters so a loop session can be measured alone.
 import { latencyHint } from './latency.js';
-import { audioContext as ctx } from '../../src/renderer/engine.js';
+import { audioContext as ctx } from '../../src/core/engine.js';
 
 const decodes = [];
 const origDecode = AudioContext.prototype.decodeAudioData;

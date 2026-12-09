@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bpmAt, computePeaks, tapTempoBpm, encodePeaks, decodePeaks, resamplePeaks } from '../src/renderer/audio-math.js';
+import { bpmAt, computePeaks, tapTempoBpm, encodePeaks, decodePeaks, resamplePeaks } from '../src/core/audio-math.js';
 
 test('peaks survive an encode/decode round trip within 8-bit precision', () => {
   const p = new Float32Array([0, 0.25, 0.5, 1, 1.7]);

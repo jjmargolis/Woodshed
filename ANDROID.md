@@ -33,12 +33,13 @@ Target device: Samsung Galaxy S24 Ultra (Android 14+, Snapdragon 8 Gen 3, 6.8" a
 
 ```
 src/core/        shared, platform-free: engine.js, stretch-worklet.js, player.js, loops.js,
-                 state.js, format.js, audio-math.js, waveform.js, pcm.js (disabled on Android)
+                 state.js, format.js, audio-math.js, waveform.js, pcm.js (a no-op on Android),
+                 tempo.js, metronome.js
 src/platform/    one module per platform implementing the window.woodshed contract (SPEC §3.1)
-  electron/      the current preload + main process, unchanged
-  android/       JS side of the Capacitor plugin: SAF scan, file bytes, JSON stores, media session
-src/ui-desktop/  current renderer views, parked
-src/ui-mobile/   new views (§4)
+  electron/      the desktop main process and preload
+  android/       JS side of the Capacitor plugin: SAF scan, file reads, JSON stores, media session
+src/ui-desktop/  the desktop views
+src/ui-mobile/   the phone views (§4)
 android/         Capacitor project; one Kotlin plugin, WoodshedPlugin, and PlaybackService
 ```
 
@@ -57,9 +58,10 @@ The contract stays the one in SPEC §3.1 with these Android readings:
   notification; `onMediaAction(cb)` receives play/pause/loop-toggle from notification and headset.
 - New: `keepAwake(bool)`.
 
-The core must not import from `platform/`; it receives the adapter at boot. Vite builds two
-entries (`ui-desktop`, `ui-mobile`) from one config; Capacitor's `webDir` points at the mobile
-output.
+The core must not import from `platform/`; it reads the adapter from `window.woodshed`, which
+the platform installs before the UI loads. Each UI has its own Vite config (`vite.config.mjs`
+for the desktop, `vite.android.config.mjs` for the app); Capacitor's `webDir` is the Android
+build's output.
 
 ## 3. Design review
 

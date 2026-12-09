@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { PcmCache } = require('../src/main/pcm-cache');
+const { PcmCache } = require('../src/platform/electron/pcm-cache');
 
 const meta = (channels) => ({ sampleRate: 48000, channels, length: 4, sizeBytes: 10, mtimeMs: 5 });
 
