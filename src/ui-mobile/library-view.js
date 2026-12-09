@@ -2,6 +2,7 @@
 import { state, api, on, player, saveSettings, el, fmtTime } from './core.js';
 import { go } from './nav.js';
 import { rescan, shownFiles } from './scan.js';
+import { fleuron } from './ui.js';
 
 export async function chooseMusicFolder() {
   const picked = await api.chooseFolder(state.settings.libraryRoot);
@@ -32,6 +33,7 @@ export function initLibrary() {
 
   function empty(hint, label, action) {
     return el('div', { class: 'empty' },
+      fleuron('centre'),
       el('p', { text: hint }),
       label && el('button', { class: 'btn solid', text: label, onclick: action }));
   }
@@ -72,7 +74,7 @@ export function initLibrary() {
       return terms.every((t) => hay.includes(t)) && (!filter.withLoops || state.library.tracks[f.key]?.loops.length);
     });
     state.visibleKeys = files.map((f) => f.key);
-    list.replaceChildren(...(files.length ? files.map(row) : [empty('No songs match.')]));
+    list.replaceChildren(...(files.length ? [...files.map(row), fleuron('tail')] : [empty('No songs match.')]));
   }
 
   on('files library track settings', render);

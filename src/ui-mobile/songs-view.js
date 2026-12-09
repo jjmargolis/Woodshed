@@ -4,7 +4,7 @@ import { state, api, on, emit, saveSettings, el } from './core.js';
 import { back } from './nav.js';
 import { allFiles, probeDurations } from './scan.js';
 import { chooseMusicFolder } from './library-view.js';
-import { iconButton, snackbar, confirmDialog } from './ui.js';
+import { iconButton, snackbar, confirmDialog, fleuron } from './ui.js';
 
 export function initSongs() {
   let staged = new Set();
@@ -76,8 +76,9 @@ export function initSongs() {
           el('span', { class: 'name', text: f.name })));
       }
     }
-    if (!nodes.length) {
-      nodes.push(el('div', { class: 'empty' }, el('p', {
+    if (nodes.length) nodes.push(fleuron('tail'));
+    else {
+      nodes.push(el('div', { class: 'empty' }, fleuron('centre'), el('p', {
         text: state.scanning ? 'Scanning…' : state.scanError || (state.files.length ? 'No songs match.' : 'No MP3s in the music folder.'),
       })));
     }

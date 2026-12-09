@@ -8,6 +8,7 @@
   --terra: #B15C36;
   --line: #A6926C;
   --line-soft: rgba(166, 146, 108, 0.45);
+  --ink-soft: #8C7A58;
   --serif: 'Bitter', 'Roboto Slab', Georgia, serif;
   --mono: 'IBM Plex Mono', Consolas, 'Courier New', monospace;
   --touch: 48px;
@@ -106,6 +107,18 @@ button { touch-action: manipulation; cursor: pointer; }
 }
 .row.current { background: var(--panel); }
 .row:active { background: var(--panel); }
+
+/* ---- fleurons: ornament in the empty space, never a control ---- */
+.fleuron { flex: none; display: flex; justify-content: center; line-height: 0; pointer-events: none; }
+.fleuron svg { height: auto; }
+.fleuron .cut { fill: var(--parchment); }
+.fleuron .cut-line { fill: none; stroke: var(--parchment); }
+.fleuron.centre svg { width: 150px; }
+.fleuron.tail { padding: 30px 0 34px; color: var(--ink-soft); }
+.fleuron.tail svg { width: 280px; }
+.fleuron.rule svg { width: 170px; }
+.sheet .empty { padding: 34px 32px 40px; }
+.sheet .fleuron { color: var(--ink-soft); }
 
 /* ---- song picker ---- */
 .folder-row, .group {
@@ -225,6 +238,9 @@ button { touch-action: manipulation; cursor: pointer; }
 }
 .scrim.bottom .dialog { width: 100%; max-width: none; border-width: 1px 0 0; padding-bottom: calc(20px + var(--safe-b)); }
 .dialog h2 { font-size: 19px; font-weight: 600; }
+.dialog.centered { text-align: center; }
+.dialog.centered .dialog-actions { justify-content: center; }
+.dialog .fleuron { margin: -6px 0 -4px; }
 .dialog .search { flex: none; width: 100%; }
 .dialog-actions { display: flex; gap: 8px; justify-content: flex-end; }
 .dialog-actions .btn { min-width: 96px; }
@@ -256,4 +272,6 @@ button { touch-action: manipulation; cursor: pointer; }
   .transport { height: 60px; }
   .transport .btn { height: var(--touch); width: 56px; }
   .transport .play { width: 60px; height: 60px; }
+  .fleuron.centre svg { width: 96px; }
+  .empty { padding-top: 24px; }
 }

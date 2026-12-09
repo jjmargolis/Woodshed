@@ -1,5 +1,6 @@
 // Small shared pieces: icons the core set lacks, time with tenths, snackbar, confirm dialog.
 import { el, icon as coreIcon } from './core.js';
+import * as FLEURONS from './fleurons.js';
 
 const PATHS = {
   back: '<path d="M14.5 5.5L8 12l6.5 6.5"/>',
@@ -23,6 +24,13 @@ export function iconButton(name, label, onclick) {
   return el('button', { class: 'btn icon', 'aria-label': label, html: icon(name), onclick });
 }
 
+// A fleuron in its slot: 'centre' over an empty screen, 'tail' under a list, 'rule' under a
+// heading or hint. Ornament only, so taps pass through it and screen readers skip it.
+const FLEURON = { centre: FLEURONS.SCROLL, tail: FLEURONS.VINE, rule: FLEURONS.RULE };
+export function fleuron(slot) {
+  return el('div', { class: `fleuron ${slot}`, 'aria-hidden': 'true', html: FLEURON[slot] });
+}
+
 let bar = null;
 let barTimer = 0;
 // One snackbar at a time; a new one replaces the old. action: { label, run }.
@@ -40,8 +48,9 @@ export function confirmDialog({ title, body, confirm }) {
   return new Promise((resolve) => {
     const close = (v) => { scrim.remove(); resolve(v); };
     const scrim = el('div', { class: 'scrim', onclick: (ev) => { if (ev.target === scrim) close(false); } },
-      el('div', { class: 'dialog', role: 'alertdialog' },
+      el('div', { class: 'dialog centered', role: 'alertdialog' },
         el('h2', { text: title }),
+        fleuron('rule'),
         el('p', { text: body }),
         el('div', { class: 'dialog-actions' },
           el('button', { class: 'btn', text: 'Cancel', onclick: () => close(false) }),

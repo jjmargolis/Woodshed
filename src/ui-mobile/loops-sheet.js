@@ -2,7 +2,7 @@
 // opens to the track's loops. Tap a row to activate, swipe it left to delete (with undo),
 // tap the pencil to rename, recolor or delete.
 import { on, player, updateLoop, LOOP_COLORS, el } from './core.js';
-import { icon, iconButton, fmtTenths } from './ui.js';
+import { icon, iconButton, fmtTenths, fleuron } from './ui.js';
 import { removeLoop } from './remove-loop.js';
 
 const SWIPE_DELETE_PX = 96;
@@ -81,7 +81,7 @@ export function initLoopsSheet() {
       el('span', { class: 'mono', text: String(loops.length) }));
     list.replaceChildren(...(loops.length
       ? loops.map((l) => row(l, l === active))
-      : [el('div', { class: 'empty' }, el('p', { text: 'No loops yet. Play, tap Set A, then Set B.' }))]));
+      : [el('div', { class: 'empty' }, el('p', { text: 'No loops yet. Play, tap Set A, then Set B.' }), fleuron('rule'))]));
   }
 
   on('track loop library', render);
