@@ -23,7 +23,7 @@ Target device: Samsung Galaxy S24 Ultra (Android 14+, Snapdragon 8 Gen 3, 6.8" a
 | Hotkeys | Dropped on Android | No system-wide hotkeys exist on Android. The in-app keydown path stays in core so a Bluetooth page pedal still works later; it is not a feature of the MVP. |
 | MVP | Looping a passage, with the saved-loop model and its on-screen presentation | Everything else (metronome, tempo map, speed ladder) is phase A4 or later. |
 | Which songs show | A song picker in Settings; only picked songs appear anywhere in the app. No favorites. | Only a small subset of the phone's tracks matter. Picking is a deliberate settings act, so nothing in the player can accidentally drop a song. |
-| Files | Phone-local MP3s via a one-time SAF folder pick | Keeps the relative-path track key, so `library.json` from the PC carries loops across. |
+| Files | Phone-local MP3 and M4A files via a one-time SAF folder pick | Keeps the relative-path track key, so `library.json` from the PC carries loops across. |
 | Background playback | Yes: foreground service + MediaSession | Screen-off practice and lock-screen controls. |
 | Caches | Waveform peaks: keep. Decoded PCM disk cache: drop. | §5. |
 | Persistence | Same JSON files, same schema, app-private storage | `data/` moves to the app's files dir; backups rotate the same way. |
@@ -45,7 +45,8 @@ android/         Capacitor project; one Kotlin plugin, WoodshedPlugin, and Playb
 The contract stays the one in SPEC §3.1 with these Android readings:
 
 - `scanLibrary(root)` — `root` is a persisted SAF tree URI. The plugin walks it with
-  `DocumentFile`, returns `.mp3` entries, `key` = forward-slash path relative to the tree.
+  one provider query per folder, returns `.mp3` and `.m4a` entries, `key` = forward-slash path
+  relative to the tree.
 - `readFile(key)` — not a byte copy over the bridge. The plugin returns a `content://` URI and
   the renderer `fetch()`es it through Capacitor's local server (`convertFileSrc`). Base64 over the
   bridge for a 10 MB file is the wrong tool.
@@ -246,8 +247,23 @@ Each is a day or less and gates what follows.
    `woodshed-<run>-<commit>.apk` to the run; every build is signed with the committed debug key,
    so a new APK installs over the last one. On returning to the app a banner reports how long
    the page was hidden, how far the audio clock advanced in that time, and the underruns.
+   **Result (2026-12-09, S24, build 3901b9f, a 1:21 `.m4a` at 0.6× in a loop): passed.** A
+   multi-minute locked run had no audible stop, stutter or click, and play/pause worked from
+   the lock screen without unlocking; its banner was dismissed unread, so that run is by ear.
+   A logged 23 s hidden run lost 0.0 s. No sleeping-apps exclusion was set. Screen-on underruns
+   in the WebView: 7 events, 28 ms over 142 s (24 ms per 2 minutes), each one 4 ms quantum and
+   none audible; that is over spike 1's 20 ms bar and is recorded as measured, not as a pass of
+   that bar. Open: the counters covered 142 s of a 6:18 session, so they may not run while the
+   page is hidden; the banner now prints the time its count covers and keeps a history.
 3. **SAF folder walk.** Pick the music folder, walk it, read one file via `convertFileSrc`.
    Measure walk time for 222 files. Pass: under 2 s cold.
+   Built as: `src/platform/android/adapter.js` implements `window.woodshed` on the plugin.
+   `MusicFolder` walks the tree with one provider query per folder and lists `.mp3` and `.m4a`
+   files; the tree's URI is `libraryRoot` and its read permission is persisted, so the folder
+   is picked once. Files are fetched by content URI through the local server. `JsonFiles`
+   keeps `settings.json`, `library.json` and `waveforms.json` in the app's `files/data`, with
+   atomic writes and the desktop's backup rotation. A banner shows each walk's file count and
+   time.
 
 ## 7. Phases
 
@@ -264,4 +280,4 @@ Each is a day or less and gates what follows.
 ## 8. Non-goals
 
 No metronome, no tempo map, no hotkeys, no tablet-specific layout beyond the ≥ 840 dp rule,
-no Play Store packaging (sideloaded debug build), no iOS, no formats beyond MP3.
+no Play Store packaging (sideloaded debug build), no iOS, no formats beyond MP3 and M4A.
