@@ -4,8 +4,8 @@
 // main lane shows. Tap a band to activate it; drag the box (or tap elsewhere) to pan.
 //
 // Main lane: a time ruler, then the zoomable waveform. The ruler is a tape of one-second
-// cells that scrolls and scales with the waveform (see ruler.js for how it thins and
-// subdivides). One finger seeks and scrubs, two fingers pinch-zoom.
+// cells that scrolls and scales with the waveform; zooming out, the cells fade into 5, 15,
+// 30 and 60 s blocks (ruler.js). One finger seeks and scrubs, two fingers pinch-zoom.
 // The active loop carries two knobs in a strip below the waveform: drag one to resize that
 // edge, tap one to select the edge for the nudge row. Every loop is a bar under the
 // waveform; loops that overlap in time get separate rows. Tap a bar to activate its loop.
@@ -159,29 +159,36 @@ export function initLanes(overview, lane, { visible, onFrame }) {
     ctx.fillRect(Math.round(oxOf(t)) - 1, 0, 2, h);
   }
 
+  // One level of the ruler tape: alternately shaded cells of `cell` seconds at `alpha`.
+  function tape(ctx, w, cell, alpha) {
+    const last = Math.min(dur(), tOfRaw(w));
+    ctx.globalAlpha = alpha;
+    for (let i = Math.max(0, Math.floor(tOfRaw(0) / cell)); i * cell < last; i++) {
+      const x0 = Math.round(xOf(i * cell)), x1 = Math.round(xOf(Math.min(dur(), (i + 1) * cell)));
+      if (i % 2 === 0) { ctx.fillStyle = C.panel; ctx.fillRect(x0, CELL_Y, x1 - x0, CELL_H); }
+      ctx.strokeStyle = C.line;
+      ctx.strokeRect(x0 + 0.5, CELL_Y + 0.5, x1 - x0, CELL_H - 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   function ruler(ctx, w) {
-    const pps = (w - 2 * PAD) / span();
-    const { cell, tick, label } = rulerScale(pps);
+    const { fine, coarse, mix, tick, label } = rulerScale((w - 2 * PAD) / span());
     ctx.fillStyle = C.parchment;
     ctx.fillRect(0, 0, w, RULER_H);
+    ctx.lineWidth = 1;
+    if (coarse) tape(ctx, w, coarse, 1 - mix);
+    tape(ctx, w, fine, mix);
     ctx.font = SMALL;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.lineWidth = 1;
-    const last = Math.min(dur(), tOfRaw(w));
-    for (let i = Math.max(0, Math.floor(tOfRaw(0) / cell)); i * cell < last; i++) {
-      const t = i * cell;
-      const x0 = Math.round(xOf(t)), x1 = Math.round(xOf(Math.min(dur(), t + cell)));
-      ctx.fillStyle = i % 2 ? C.parchment : C.panel;
-      ctx.fillRect(x0, CELL_Y, x1 - x0, CELL_H);
-      ctx.strokeStyle = C.line;
-      ctx.strokeRect(x0 + 0.5, CELL_Y + 0.5, x1 - x0, CELL_H - 1);
-      ctx.fillStyle = C.ink;
-      if (tick) for (let k = 1; k * tick < cell - 1e-6; k++) ctx.fillRect(Math.round(xOf(t + k * tick)), CELL_Y + CELL_H - 4, 1, 4);
-      if (t % label === 0) {
-        ctx.fillRect(x0, CELL_Y, 1, CELL_H + 4);
-        ctx.fillText(fmtTime(t), x0 + 4, RULER_H - 4);
-      }
+    ctx.fillStyle = C.ink;
+    const from = Math.max(0, tOfRaw(0)), to = Math.min(dur(), tOfRaw(w));
+    if (tick) for (let k = Math.ceil(from / tick); k * tick < to; k++) ctx.fillRect(Math.round(xOf(k * tick)), CELL_Y + CELL_H - 4, 1, 4);
+    for (let k = Math.floor(from / label); k * label < to; k++) {
+      const x = Math.round(xOf(k * label));
+      ctx.fillRect(x, CELL_Y, 1, CELL_H + 4);
+      ctx.fillText(fmtTime(k * label), x + 4, RULER_H - 4);
     }
     ctx.fillStyle = C.line;
     ctx.fillRect(0, RULER_H - 1, w, 1);
