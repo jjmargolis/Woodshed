@@ -200,6 +200,14 @@ Bitter for labels, IBM Plex Mono for every number. Buttons are rectangles with a
 and a 1 px pressed shift. The play button is the one circle. Light theme only. All text at or
 above 4.5:1 (see finding 10).
 
+The launcher icon is a fiddle's head under a half sun: the scroll, four pegs and the neck with
+its strings, in violet woodcut ink (`#3A2358`) on tan paper (`#D9BC8A`), after an early
+twentieth-century poster. The neck runs down the icon's centre line and the scroll leans to its
+left. It is an adaptive icon in three vector layers of plain filled paths: the paper and rays
+behind, the head in front, and both as one ink for themed icons.
+[docs/icon/woodshed-icon.svg](docs/icon/woodshed-icon.svg) is the whole picture. The artwork is
+generated with the `woodcut-ornaments` skill in jjmargolis/Skills.
+
 Fleurons fill the empty space: a fiddle scroll over an empty screen, a vine under the last row
 of a list, and the same vine at rule size under a confirm dialog's title and the empty loops
 sheet's hint. A single scroll of that vine either side of a lozenge fills the spare width of
