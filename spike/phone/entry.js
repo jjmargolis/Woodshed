@@ -3,3 +3,4 @@
 import './stub.js';
 import './hud.js';
 import '../../src/renderer/main.js';
+import './phone.css';

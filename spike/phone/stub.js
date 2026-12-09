@@ -29,23 +29,46 @@ const blobs = new Map();     // key -> File
 const waveforms = new Map(); // key -> base64 peaks
 let files = null;            // scan result, once picked
 
+// Android's picker often hands back names without ".mp3" and sometimes no MIME type, so accept
+// anything audio-ish and let decodeAudioData be the judge. Never fail silently: say what came back.
 function pickFiles() {
   return new Promise((resolve) => {
     const overlay = document.createElement('div');
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;'
-      + 'align-items:center;justify-content:center;gap:16px;background:rgba(20,16,12,.92);color:#f3ead8;font:20px sans-serif';
-    const input = Object.assign(document.createElement('input'), { type: 'file', multiple: true, accept: 'audio/mpeg,.mp3' });
-    input.style.cssText = 'font-size:20px';
-    overlay.append('Spike 1: pick the MP3s to test', input);
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;padding:24px;'
+      + 'align-items:center;justify-content:center;gap:20px;background:rgba(20,16,12,.94);color:#f3ead8;font:22px sans-serif;text-align:center';
+    const input = Object.assign(document.createElement('input'), { type: 'file', multiple: true, accept: 'audio/*,.mp3' });
+    input.style.cssText = 'font-size:22px;max-width:100%';
+    const msg = document.createElement('div');
+    msg.style.cssText = 'font-size:16px;opacity:.85;white-space:pre-wrap';
+    overlay.append('Spike 1: pick the MP3s to test', input, msg);
     document.body.append(overlay);
     input.onchange = () => {
-      const picked = [...input.files].filter((f) => /\.mp3$/i.test(f.name));
-      if (!picked.length) return;
+      const all = [...input.files];
+      const picked = all.filter((f) => /\.mp3$/i.test(f.name) || f.type.startsWith('audio/') || !f.type);
+      if (!picked.length) {
+        msg.textContent = all.length
+          ? `None of these look like audio:\n${all.map((f) => `${f.name} (${f.type || 'no type'}, ${f.size} B)`).join('\n')}`
+          : 'The picker returned no files. Try again.';
+        return;
+      }
       overlay.remove();
       resolve(picked);
     };
   });
 }
+
+function showError(text) {
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:1001;padding:12px;background:#8b2e1a;'
+    + 'color:#fff;font:15px/1.4 monospace;white-space:pre-wrap;border-radius:6px';
+  box.textContent = text;
+  box.onclick = () => box.remove();
+  document.body.append(box);
+}
+window.addEventListener('error', (e) => showError(`Error: ${e.message}\n(tap to dismiss)`));
+window.addEventListener('unhandledrejection', (e) => showError(`Error: ${e.reason?.message || e.reason}\n(tap to dismiss)`));
+const origConsoleError = console.error;
+console.error = (...a) => { origConsoleError(...a); showError(a.map((x) => x?.message || String(x)).join(' ')); };
 
 window.woodshed = {
   getSettings: async () => ({ ...SETTINGS_DEFAULTS, ...load(SETTINGS_KEY, {}), hotkeysEnabled: false, pcmCacheMB: 0 }),

@@ -23,36 +23,48 @@ const snapshot = () => {
 let baseline = snapshot();
 let resetAt = performance.now();
 
+// One-line bar pinned to the top so it never covers the transport; tap the line for detail.
 const box = document.createElement('div');
-box.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:999;max-width:46ch;padding:10px 12px;'
-  + 'background:rgba(20,16,12,.88);color:#f3ead8;font:13px/1.4 monospace;border-radius:6px;white-space:pre-wrap';
-const text = document.createElement('div');
-const resetBtn = Object.assign(document.createElement('button'), { textContent: 'Reset stats' });
-resetBtn.style.cssText = 'margin-top:8px;font:inherit;padding:6px 10px';
+box.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:999;display:flex;flex-wrap:wrap;align-items:center;gap:8px;'
+  + 'padding:6px 10px;background:rgba(20,16,12,.9);color:#f3ead8;font:14px/1.35 monospace';
+const summary = document.createElement('div');
+summary.style.cssText = 'flex:1;min-width:0';
+const detail = document.createElement('div');
+detail.style.cssText = 'flex-basis:100%;white-space:pre-wrap;font-size:12px;opacity:.85';
+detail.hidden = true;
+summary.onclick = () => { detail.hidden = !detail.hidden; };
+const resetBtn = Object.assign(document.createElement('button'), { textContent: 'Reset' });
+resetBtn.style.cssText = 'font:inherit;padding:8px 14px';
 resetBtn.onclick = () => { baseline = snapshot(); resetAt = performance.now(); };
-box.append(text, resetBtn);
-document.addEventListener('DOMContentLoaded', () => document.body.append(box));
+box.append(summary, resetBtn, detail);
+document.addEventListener('DOMContentLoaded', () => {
+  document.body.append(box);
+  document.body.style.paddingTop = '52px';
+});
 
 const fmt = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
 const ms = (s) => (s == null ? 'n/a' : `${(s * 1000).toFixed(1)} ms`);
 
 setInterval(() => {
+  const d = decodes.at(-1);
+  const now = snapshot();
+  const under = now ? (now.underrunEvents ?? now.fallbackFramesEvents ?? 0) - ((baseline?.underrunEvents ?? baseline?.fallbackFramesEvents) ?? 0) : null;
+  summary.textContent = [
+    d ? `decode ${(d.ms / 1000).toFixed(1)} s` : 'decode -',
+    under == null ? 'no stats' : `underruns ${under}`,
+    fmt((performance.now() - resetAt) / 1000),
+  ].join(' · ');
+
   const lines = [
     `secure ${window.isSecureContext}  worklet ${!!ctx.audioWorklet}  ${ctx.state}`,
     `rate ${ctx.sampleRate} Hz  base ${ms(ctx.baseLatency)}  out ${ms(ctx.outputLatency)}`,
   ];
-  const d = decodes.at(-1);
-  if (d) lines.push(`decode ${(d.ms / 1000).toFixed(2)} s for ${fmt(d.sec)} (${(d.sec * 1000 / d.ms).toFixed(0)}x RT)`);
+  if (d) lines.push(`last decode ${(d.ms / 1000).toFixed(2)} s for ${fmt(d.sec)} (${(d.sec * 1000 / d.ms).toFixed(0)}x RT)`);
   if (decodes.length > 1) lines.push(`slowest ${(Math.max(...decodes.map((x) => x.ms)) / 1000).toFixed(2)} s of ${decodes.length}`);
-  const now = snapshot();
-  if (!now) {
-    lines.push('no playbackStats in this Chrome: judge dropouts by ear');
-  } else {
-    lines.push(`since reset ${fmt((performance.now() - resetAt) / 1000)}:`);
-    for (const k in now) {
-      const v = now[k] - (baseline?.[k] ?? 0);
-      lines.push(`  ${k} ${Number.isInteger(v) ? v : v.toFixed(3)}`);
-    }
+  if (!now) lines.push('no playbackStats in this Chrome: judge dropouts by ear');
+  else for (const k in now) {
+    const v = now[k] - (baseline?.[k] ?? 0);
+    lines.push(`${k} ${Number.isInteger(v) ? v : v.toFixed(3)}`);
   }
-  text.textContent = lines.join('\n');
+  detail.textContent = lines.join('\n');
 }, 1000);
