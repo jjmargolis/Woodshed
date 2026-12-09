@@ -1,6 +1,7 @@
 // Spike measurement overlay. Reports what ANDROID.md §6 asks for: decode time per track,
 // and audio dropouts via AudioContext.playbackStats (Chrome 146+; older builds exposed it as
 // playoutStats). "Reset" snapshots the counters so a loop session can be measured alone.
+import { latencyHint } from './latency.js';
 import { audioContext as ctx } from '../../src/renderer/engine.js';
 
 const decodes = [];
@@ -23,10 +24,10 @@ const snapshot = () => {
 let baseline = snapshot();
 let resetAt = performance.now();
 
-// A strip over the app bar's title, leaving the 56 dp back and overflow buttons at either end
-// free; it takes no layout space. Tap the numbers for detail.
+// A box in the bottom-right corner, over the loops sheet's count and clear of the title and
+// controls; it takes no layout space. Tap the numbers for detail.
 const box = document.createElement('div');
-box.style.cssText = 'position:fixed;left:56px;right:56px;top:calc(env(safe-area-inset-top) + 4px);z-index:999;'
+box.style.cssText = 'position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom) + 6px);max-width:min(78vw, 330px);z-index:999;'
   + 'display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 4px 4px 8px;border-radius:6px;'
   + 'background:rgba(20,16,12,.88);color:#f3ead8;font:13px/1.3 monospace';
 const summary = document.createElement('div');
@@ -53,9 +54,11 @@ setInterval(() => {
     d ? `decode ${(d.ms / 1000).toFixed(1)} s` : 'decode -',
     under == null ? 'no stats' : `underruns ${under}`,
     fmt((performance.now() - resetAt) / 1000),
+    `buf ${ms(ctx.baseLatency)}`,
   ].join(' · ');
 
   const lines = [
+    `latencyHint ${latencyHint}`,
     `secure ${window.isSecureContext}  worklet ${!!ctx.audioWorklet}  ${ctx.state}`,
     `rate ${ctx.sampleRate} Hz  base ${ms(ctx.baseLatency)}  out ${ms(ctx.outputLatency)}`,
   ];
