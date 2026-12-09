@@ -130,8 +130,9 @@ line hint and a "Pick songs" button.
    the line it moves. Gestures: tap or one-finger drag = seek/scrub (manual, so it releases the
    loop if it leaves it, same as desktop); drag a knob = resize that edge; two-finger pinch =
    zoom around the focal point, with every marker keeping its time; tap a knob without
-   dragging = select that edge, which opens the nudge row. When a loop becomes active the lane
-   zooms to frame it with 25% context on each side. All time-to-pixel mapping is two functions
+   dragging = select that edge, which opens the nudge row. Selecting a loop never changes
+   the zoom: the view stays where it is, and pans at the same zoom only when the loop is
+   wholly off screen. A song opens showing its whole length. All time-to-pixel mapping is two functions
    in `lanes.js` (`xOf`, `tOf`) over one view window.
 4. **Readout row** (48 dp): `m:ss / m:ss` mono, speed if not 1×, `Show all` while zoomed, loop
    chip (name and range, tap = loop on/off; same semantics as the desktop loop-status button).
