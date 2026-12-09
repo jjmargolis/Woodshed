@@ -231,29 +231,18 @@ button { touch-action: manipulation; cursor: pointer; }
 }
 .snackbar .btn { background: none; border-color: var(--parchment); color: var(--parchment); }
 
-/* ---- landscape: timeline on top, the control rows fold into two ---- */
+/* ---- landscape: waveform on the left, the portrait control stack on the right ---- */
 @media (orientation: landscape) {
-  .appbar { height: var(--touch); }
-  .timeline { flex-basis: 120px; min-height: 96px; }
-  .overview { height: 36px; }
-  .controls {
-    display: grid; grid-template: "transport skip" "loop speed" / auto minmax(0, 1fr);
-    gap: 6px 16px; padding-top: 4px; padding-bottom: 6px;
+  .player {
+    display: grid;
+    grid-template: "bar bar" auto "time controls" minmax(0, 1fr) "read controls" auto / minmax(0, 1fr) 360px;
   }
-  .transport { grid-area: transport; height: 56px; gap: 8px; }
+  .player .appbar { grid-area: bar; height: var(--touch); }
+  .timeline { grid-area: time; min-height: 0; }
+  .overview { height: 36px; }
+  .readout, .nudge { grid-area: read; }
+  .controls { grid-area: controls; align-self: center; gap: 6px; padding: 4px var(--gutter); border-left: 1px solid var(--line-soft); }
+  .transport { height: 60px; }
   .transport .btn { height: var(--touch); width: 56px; }
-  .transport .play { width: 56px; height: 56px; }
-  .segmented { grid-area: skip; align-self: center; }
-  .looprow { grid-area: loop; }
-  .speedrow { grid-area: speed; margin: 0; padding: 0; }
-}
-/* Wide landscape: the loops sheet is a standing panel on the right. */
-@media (orientation: landscape) and (min-width: 840px) {
-  .player { padding-bottom: var(--safe-b); padding-right: calc(var(--safe-r) + 264px); }
-  .sheet { top: 0; left: auto; width: calc(var(--safe-r) + 264px); max-height: none; padding-right: var(--safe-r); border-top: none; border-left: 1px solid var(--ink); }
-  .sheet .list { display: block; }
-  .open .sheet-scrim { display: none; }
-  .grip { display: none; }
-  .peek { pointer-events: none; border-bottom: 1px solid var(--line); }
-  .peek-label { padding-top: 0; }
+  .transport .play { width: 60px; height: 60px; }
 }

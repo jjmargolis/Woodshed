@@ -144,9 +144,8 @@ line hint and a "Pick songs" button.
     length; tap to activate; swipe left to delete with undo snackbar; tap the pencil to open
     the edit sheet (name, 8 swatches, delete).
 
-Landscape: timeline block on top at full width; rows 6 to 9 fold into two rows below it
-(transport with the skip chooser, loop row with the speed row); the loops sheet becomes a
-right-side panel at ≥ 840 dp.
+Landscape: the timeline and readout take the left of the screen; rows 6 to 9 stack in a
+360 dp column on the right, in the same order as portrait. The loops sheet stays at the bottom.
 
 **What a song remembers.** Everything lives on the song's `library.json` entry and is restored
 when the song is reopened, including after a restart: its loops, the active loop, the playback
