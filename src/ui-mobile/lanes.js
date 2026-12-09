@@ -20,8 +20,8 @@ import { rulerScale } from './ruler.js';
 const C = { ink: '#2A241C', panel: '#CBB994', line: '#A6926C', parchment: '#EAE2D0', terra: '#B15C36' };
 const MONO = '500 15px "IBM Plex Mono", Consolas, monospace';
 const SMALL = '500 11px "IBM Plex Mono", Consolas, monospace';
-const RULER_H = 30;        // time ruler across the top of the main lane
-const CELL_Y = 4, CELL_H = 10;
+const RULER_H = 26;        // time ruler across the top of the main lane
+const CELL_Y = 2, CELL_H = 22;
 const PAD = 16;            // side margin, so a knob at 0:00 or at the end is fully on screen
 const KNOB_W = 40;         // drawn knob
 const KNOB_H = 40;
@@ -159,39 +159,53 @@ export function initLanes(overview, lane, { visible, onFrame }) {
     ctx.fillRect(Math.round(oxOf(t)) - 1, 0, 2, h);
   }
 
-  // One level of the ruler tape: alternately shaded cells of `cell` seconds at `alpha`.
-  function tape(ctx, w, cell, alpha) {
+  // One level of the ruler tape, cells of `cell` seconds, drawn at `alpha`. The `lead` level
+  // is ink-outlined, alternately shaded boxes with each cell's length written inside when it
+  // fits; the other level is a short tick at each of its cell boundaries.
+  function tape(ctx, w, cell, alpha, lead) {
     const last = Math.min(dur(), tOfRaw(w));
-    ctx.globalAlpha = alpha;
+    const text = cell < 60 ? `${cell}s` : `${cell / 60}m`;
+    const fits = cell * ((w - 2 * PAD) / span()) >= ctx.measureText(text).width + 6;
     for (let i = Math.max(0, Math.floor(tOfRaw(0) / cell)); i * cell < last; i++) {
       const x0 = Math.round(xOf(i * cell)), x1 = Math.round(xOf(Math.min(dur(), (i + 1) * cell)));
-      if (i % 2 === 0) { ctx.fillStyle = C.panel; ctx.fillRect(x0, CELL_Y, x1 - x0, CELL_H); }
-      ctx.strokeStyle = C.line;
-      ctx.strokeRect(x0 + 0.5, CELL_Y + 0.5, x1 - x0, CELL_H - 1);
+      if (lead && i % 2 === 0) { ctx.fillStyle = C.panel; ctx.fillRect(x0, CELL_Y, x1 - x0, CELL_H); }
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = ctx.fillStyle = C.ink;
+      if (lead) ctx.strokeRect(x0 + 0.5, CELL_Y + 0.5, x1 - x0, CELL_H - 1);
+      else ctx.fillRect(x0, CELL_Y + CELL_H - 5, 1, 5);
+      ctx.globalAlpha = 1;
+      if (lead && fits && (i + 1) * cell <= dur()) { ctx.fillStyle = C.ink; ctx.fillText(text, (x0 + x1) / 2, CELL_Y + CELL_H / 2 + 1); }
     }
-    ctx.globalAlpha = 1;
   }
 
-  function ruler(ctx, w) {
+  // The ruler's cells, then its milestones: a bold line on a cell boundary that runs down
+  // through the waveform, with the time written against it.
+  function ruler(ctx, w, h) {
     const { fine, coarse, mix, tick, label } = rulerScale((w - 2 * PAD) / span());
     ctx.fillStyle = C.parchment;
     ctx.fillRect(0, 0, w, RULER_H);
     ctx.lineWidth = 1;
-    if (coarse) tape(ctx, w, coarse, 1 - mix);
-    tape(ctx, w, fine, mix);
     ctx.font = SMALL;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    // While two levels share the ruler, one leads as boxes and the other shows as ticks
+    // fading in or out.
+    const fineLeads = !coarse || mix >= 0.5;
+    if (coarse) tape(ctx, w, coarse, fineLeads ? 1 - mix : 1, !fineLeads);
+    tape(ctx, w, fine, fineLeads ? 1 : mix, fineLeads);
     ctx.fillStyle = C.ink;
     const from = Math.max(0, tOfRaw(0)), to = Math.min(dur(), tOfRaw(w));
     if (tick) for (let k = Math.ceil(from / tick); k * tick < to; k++) ctx.fillRect(Math.round(xOf(k * tick)), CELL_Y + CELL_H - 4, 1, 4);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
     for (let k = Math.floor(from / label); k * label < to; k++) {
       const x = Math.round(xOf(k * label));
-      ctx.fillRect(x, CELL_Y, 1, CELL_H + 4);
-      ctx.fillText(fmtTime(k * label), x + 4, RULER_H - 4);
+      ctx.fillRect(x - 1, 0, 3, RULER_H + 16);
+      ctx.globalAlpha = 0.3;
+      ctx.fillRect(x, RULER_H + 16, 1, h - RULER_H - 16);
+      ctx.globalAlpha = 1;
+      ctx.fillText(fmtTime(k * label), x + 6, RULER_H + 4);
     }
-    ctx.fillStyle = C.line;
-    ctx.fillRect(0, RULER_H - 1, w, 1);
   }
 
   function knob(ctx, x, letter, selected) {
@@ -233,8 +247,8 @@ export function initLanes(overview, lane, { visible, onFrame }) {
       ctx.fillRect(xOf(active.startSec), RULER_H, xOf(active.endSec) - xOf(active.startSec), h - RULER_H);
       ctx.globalAlpha = 1;
     }
-    ruler(ctx, w);
-    wave(ctx, 0, w, RULER_H + 4, h - RULER_H - 8 - barsH(), (x) => view.t0 + ((x - PAD) / (w - 2 * PAD)) * span(), t, false);
+    wave(ctx, 0, w, RULER_H + 18, h - RULER_H - 22 - barsH(), (x) => view.t0 + ((x - PAD) / (w - 2 * PAD)) * span(), t, false);
+    ruler(ctx, w, h - barsH());
     if (packed.rows) { ctx.fillStyle = C.parchment; ctx.fillRect(0, h - barsH(), w, barsH()); }
     for (const l of loops()) {
       const x0 = xOf(l.startSec), bw = Math.max(3, xOf(l.endSec) - x0);

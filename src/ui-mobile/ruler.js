@@ -4,13 +4,14 @@
 // the next (1, 5, 15, 30, 60 s, then 5 min), so a coarser cell always starts and ends on
 // finer cell boundaries and the levels nest.
 //
-// Two neighbouring levels are drawn at once and cross-faded: `fine` is the smallest size
-// whose cells are at least FADE_FROM px wide, shown at opacity `mix`, which reaches 1 when
-// they are FULL_AT px wide; `coarse` is the next size up, shown at 1 − mix. Zooming
-// therefore never swaps one tape for another: the small cells thin out into the big ones.
+// Two neighbouring levels are reported at once: `fine` is the smallest size whose cells are
+// at least FADE_FROM px wide, with weight `mix` that reaches 1 when they are FULL_AT px
+// wide; `coarse` is the next size up. The lane draws whichever weighs more as boxes and the
+// other as fading ticks, so zooming never swaps one tape for another.
 //
-// Zoomed far in, each one-second cell gains tick marks at half or tenth seconds. Labels sit
-// on cell boundaries, far enough apart not to collide.
+// Zoomed far in, each one-second cell gains tick marks at half or tenth seconds. `label` is
+// the spacing of milestones (bold lines with the time against them): on cell boundaries, far
+// enough apart that their times do not collide.
 export const CELL_SEC = [1, 5, 15, 30, 60, 300];
 const LABEL_SEC = [1, 2, 5, 15, 30, 60, 120, 300, 600];
 const FADE_FROM = 6;
