@@ -39,7 +39,7 @@ src/platform/    one module per platform implementing the window.woodshed contra
   android/       JS side of the Capacitor plugin: SAF scan, file bytes, JSON stores, media session
 src/ui-desktop/  current renderer views, parked
 src/ui-mobile/   new views (§4)
-android/         Capacitor project; one Kotlin plugin, WoodshedPlugin
+android/         Capacitor project; one Kotlin plugin, WoodshedPlugin, and PlaybackService
 ```
 
 The contract stays the one in SPEC §3.1 with these Android readings:
@@ -236,6 +236,15 @@ Each is a day or less and gates what follows.
    five minutes, confirm audio never stopped and the notification controls work. Also confirm
    with the app excluded from Samsung's "sleeping apps" list and note whether that exclusion is
    required. Fail: fall back to a native Media3 pipeline for audio, UI stays in the WebView.
+   Built as: Capacitor 9 project in `android/` (app id `io.github.jjmargolis.woodshed`),
+   `WoodshedPlugin` and `PlaybackService` in Kotlin, web side in `spike/app/`. The page renders
+   the audio; the service holds the foreground-service slot, the MediaSession (lock-screen and
+   headset play/pause) and a partial wake lock while playing. `npm run build:android` (Node 24)
+   builds `dist/android` and syncs it into the project. The "Build Android debug APK" workflow
+   does that and `gradlew assembleDebug` on GitHub's runners and attaches
+   `woodshed-<run>-<commit>.apk` to the run; every build is signed with the committed debug key,
+   so a new APK installs over the last one. On returning to the app a banner reports how long
+   the page was hidden, how far the audio clock advanced in that time, and the underruns.
 3. **SAF folder walk.** Pick the music folder, walk it, read one file via `convertFileSrc`.
    Measure walk time for 222 files. Pass: under 2 s cold.
 
