@@ -12,9 +12,13 @@
     "electron": "electron .",
     "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/make-shortcut.ps1",
     "test": "node --test \"test/*.test.js\" \"test/*.test.mjs\"",
-    "build:mobile": "vite build -c vite.mobile.config.mjs"
+    "build:mobile": "vite build -c vite.mobile.config.mjs",
+    "build:android": "vite build -c vite.android.config.mjs && cap sync android"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/cli": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
     "@fontsource/bitter": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "electron": "^44.3.0",
