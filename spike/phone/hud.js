@@ -1,4 +1,4 @@
-// Spike 1 measurement overlay. Reports what ANDROID.md §6 asks for: decode time per track,
+// Spike measurement overlay. Reports what ANDROID.md §6 asks for: decode time per track,
 // and audio dropouts via AudioContext.playbackStats (Chrome 146+; older builds exposed it as
 // playoutStats). "Reset" snapshots the counters so a loop session can be measured alone.
 import { audioContext as ctx } from '../../src/renderer/engine.js';
@@ -23,10 +23,12 @@ const snapshot = () => {
 let baseline = snapshot();
 let resetAt = performance.now();
 
-// One-line bar pinned to the top so it never covers the transport; tap the line for detail.
+// A strip over the app bar's title, leaving the 56 dp back and overflow buttons at either end
+// free; it takes no layout space. Tap the numbers for detail.
 const box = document.createElement('div');
-box.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:999;display:flex;flex-wrap:wrap;align-items:center;gap:8px;'
-  + 'padding:6px 10px;background:rgba(20,16,12,.9);color:#f3ead8;font:14px/1.35 monospace';
+box.style.cssText = 'position:fixed;left:56px;right:56px;top:calc(env(safe-area-inset-top) + 4px);z-index:999;'
+  + 'display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 4px 4px 8px;border-radius:6px;'
+  + 'background:rgba(20,16,12,.88);color:#f3ead8;font:13px/1.3 monospace';
 const summary = document.createElement('div');
 summary.style.cssText = 'flex:1;min-width:0';
 const detail = document.createElement('div');
@@ -34,13 +36,11 @@ detail.style.cssText = 'flex-basis:100%;white-space:pre-wrap;font-size:12px;opac
 detail.hidden = true;
 summary.onclick = () => { detail.hidden = !detail.hidden; };
 const resetBtn = Object.assign(document.createElement('button'), { textContent: 'Reset' });
-resetBtn.style.cssText = 'font:inherit;padding:8px 14px';
+resetBtn.style.cssText = 'font:inherit;padding:8px 10px;color:#1c1611;background:#f3ead8;border:0;border-radius:4px';
 resetBtn.onclick = () => { baseline = snapshot(); resetAt = performance.now(); };
 box.append(summary, resetBtn, detail);
-document.addEventListener('DOMContentLoaded', () => {
-  document.body.append(box);
-  document.body.style.paddingTop = '52px';
-});
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => document.body.append(box));
+else document.body.append(box);
 
 const fmt = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
 const ms = (s) => (s == null ? 'n/a' : `${(s * 1000).toFixed(1)} ms`);
