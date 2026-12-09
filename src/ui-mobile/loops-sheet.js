@@ -78,6 +78,7 @@ export function initLoopsSheet() {
     const active = player.activeLoop;
     label.replaceChildren(
       el('span', { text: active ? active.name : 'Loops' }),
+      fleuron('inline'),
       el('span', { class: 'mono', text: String(loops.length) }));
     list.replaceChildren(...(loops.length
       ? loops.map((l) => row(l, l === active))

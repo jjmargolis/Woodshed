@@ -23,7 +23,7 @@ export function initSongs() {
   const list = el('div', { class: 'list' });
   const applyBtn = el('button', { class: 'btn solid wide', onclick: apply });
   const node = el('section', { class: 'screen' },
-    el('header', { class: 'appbar' }, iconButton('back', 'Back', back), el('h1', { text: 'Songs' })),
+    el('header', { class: 'appbar ornate' }, iconButton('back', 'Back', back), el('h1', { text: 'Songs' }), fleuron('inline')),
     el('div', { class: 'folder-row' },
       el('span', { class: 'meta' }, el('span', { class: 'name', text: 'Music folder' }), folderPath),
       el('button', { class: 'btn', text: 'Change', onclick: chooseMusicFolder })),
@@ -67,6 +67,7 @@ export function initSongs() {
       const keys = files.map((f) => f.key);
       nodes.push(el('div', { class: 'group', 'data-keys': keys.join('\n') },
         el('span', { class: 'meta' }, el('span', { class: 'name', text: folder || 'Top level' }), el('span', { class: 'sub mono count' })),
+        fleuron('inline'),
         el('button', { class: 'btn', text: 'All', onclick: () => setAll(keys, true) }),
         el('button', { class: 'btn', text: 'None', onclick: () => setAll(keys, false) })));
       for (const f of files) {

@@ -117,6 +117,14 @@ button { touch-action: manipulation; cursor: pointer; }
 .fleuron.tail { padding: 30px 0 34px; color: var(--ink-soft); }
 .fleuron.tail svg { width: 280px; }
 .fleuron.rule svg { width: 170px; }
+/* Inline: the spare width of a bar. The text beside it keeps its natural width and the sprig
+   takes the rest, centred; below 110 px of room it is left out, never cropped. */
+.fleuron.inline { flex: 1 1 0; min-width: 0; align-self: center; color: var(--ink-soft); container-type: inline-size; }
+.fleuron.inline svg { width: 84px; }
+@container (max-width: 110px) { .fleuron.inline svg { display: none; } }
+.appbar.ornate h1, .group .meta { flex: 0 1 auto; }
+.group .btn { flex: none; }
+.peek-label { align-items: center; }
 .sheet .empty { padding: 34px 32px 40px; }
 .sheet .fleuron { color: var(--ink-soft); }
 

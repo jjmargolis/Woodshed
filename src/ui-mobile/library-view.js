@@ -26,8 +26,9 @@ export function initLibrary() {
   const tools = el('div', { class: 'toolbar' }, search, loopsChip);
   const list = el('div', { class: 'list' });
   const node = el('section', { class: 'screen' },
-    el('header', { class: 'appbar' },
+    el('header', { class: 'appbar ornate' },
       el('h1', { text: 'Woodshed' }),
+      fleuron('inline'),
       el('button', { class: 'btn', text: 'Songs', onclick: () => go('songs') })),
     tools, list);
 
