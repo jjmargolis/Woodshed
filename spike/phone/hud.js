@@ -27,6 +27,7 @@ let resetAt = performance.now();
 // A box in the bottom-right corner, over the loops sheet's count and clear of the title and
 // controls; it takes no layout space. Tap the numbers for detail.
 const box = document.createElement('div');
+box.className = 'diagnostic';
 box.style.cssText = 'position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom) + 6px);max-width:min(78vw, 330px);z-index:999;'
   + 'display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 4px 4px 8px;border-radius:6px;'
   + 'background:rgba(20,16,12,.88);color:#f3ead8;font:13px/1.3 monospace';

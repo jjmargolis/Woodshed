@@ -8,7 +8,15 @@ import '../phone/hud.js';
 import './lock-report.js';
 import './scan-report.js';
 
-// The UI and the media bridge load after the adapter: the core reads window.woodshed as its
-// modules load.
+// The overlays show only while the Player menu's Diagnostics setting is on.
+document.head.append(Object.assign(document.createElement('style'), {
+  textContent: 'body:not(.diagnostics) .diagnostic { display: none !important; }',
+}));
+
+// The UI loads after the adapter: the core reads window.woodshed as its modules load.
+const { on } = await import('../../src/ui-mobile/core.js');
 await import('../../src/ui-mobile/main.js');
-await import('./media.js');
+const settings = await window.woodshed.getSettings(); // the object the UI edits in place
+const showOverlays = () => document.body.classList.toggle('diagnostics', settings.diagnostics === true);
+on('settings', showOverlays);
+showOverlays();

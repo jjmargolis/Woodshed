@@ -1,7 +1,7 @@
 // Player screen (ANDROID.md §4.1): app bar, overview, main lane, readout, nudge row, loop
 // row, skip chooser, transport, speed row, loops sheet. Loop semantics are the core's; this
 // file only maps taps onto them.
-import { state, on, emit, player, saveLibrary, createLoop, quickLoop, setLoopBounds, commitLoop, fileByKey, el, fmtTime } from './core.js';
+import { state, on, emit, player, saveLibrary, saveSettings, createLoop, quickLoop, setLoopBounds, commitLoop, fileByKey, el, fmtTime } from './core.js';
 import { back, go } from './nav.js';
 import { rescan } from './scan.js';
 import { session } from './session.js';
@@ -19,9 +19,24 @@ export function initPlayer() {
 
   // ---- app bar ----
   const title = el('h1');
+  // A menu row that flips a boolean setting and shows a tick while it is on.
+  const toggle = (label, key, fallback) => {
+    const isOn = () => state.settings[key] ?? fallback;
+    const btn = el('button', {
+      class: 'btn',
+      onclick: () => { state.settings[key] = !isOn(); saveSettings(); },
+    });
+    const paint = () => { btn.textContent = `${label}${isOn() ? '  ✓' : ''}`; btn.setAttribute('aria-pressed', String(isOn())); };
+    on('settings', paint);
+    paint();
+    return btn;
+  };
   const menu = el('div', { class: 'menu', hidden: true },
     el('button', { class: 'btn', text: 'Settings', onclick: () => { menu.hidden = true; go('songs'); } }),
-    el('button', { class: 'btn', text: 'Rescan', onclick: () => { menu.hidden = true; rescan(); } }));
+    el('button', { class: 'btn', text: 'Rescan', onclick: () => { menu.hidden = true; rescan(); } }),
+    toggle('Keep awake', 'keepAwake', true),
+    toggle('Haptics', 'haptics', true),
+    toggle('Diagnostics', 'diagnostics', false));
   const appbar = el('header', { class: 'appbar' },
     iconButton('back', 'Back', back), title,
     iconButton('more', 'More', () => { menu.hidden = !menu.hidden; }), menu);

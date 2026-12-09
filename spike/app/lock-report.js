@@ -21,6 +21,7 @@ const stats = () => {
 const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
 
 const box = document.createElement('div');
+box.className = 'diagnostic';
 box.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 64px);z-index:1000;'
   + 'padding:12px;border-radius:6px;color:#fff;font:13px/1.5 monospace;white-space:pre-wrap';
 box.hidden = true;

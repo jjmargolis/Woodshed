@@ -6,6 +6,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
+import android.view.HapticFeedbackConstants
+import android.view.WindowManager
 import androidx.activity.result.ActivityResult
 import androidx.core.content.ContextCompat
 import com.getcapacitor.JSObject
@@ -22,7 +24,7 @@ import java.io.File
 /**
  * The native half of the window.woodshed contract (ANDROID.md §2): the music folder
  * ([MusicFolder]), the JSON data files ([JsonFiles]), and playback state to [PlaybackService]
- * with the system's play/pause requests coming back to the page.
+ * with the system's media requests coming back to the page, keep-awake and haptics.
  */
 @CapacitorPlugin(
     name = "Woodshed",
@@ -113,6 +115,26 @@ class WoodshedPlugin : Plugin() {
         } else {
             showPlayback(call)
         }
+    }
+
+    /** keepAwake({ on }): holds the screen on, or lets it time out again. */
+    @PluginMethod
+    fun keepAwake(call: PluginCall) {
+        val on = call.getBoolean("on", false) == true
+        activity.runOnUiThread {
+            val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+            if (on) activity.window.addFlags(flag) else activity.window.clearFlags(flag)
+        }
+        call.resolve()
+    }
+
+    /** haptic(): one short tick. */
+    @PluginMethod
+    fun haptic(call: PluginCall) {
+        val kind = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM
+        else HapticFeedbackConstants.VIRTUAL_KEY
+        activity.runOnUiThread { bridge.webView.performHapticFeedback(kind) }
+        call.resolve()
     }
 
     @PermissionCallback

@@ -55,8 +55,13 @@ The contract stays the one in SPEC §3.1 with these Android readings:
 - `getWaveform/setWaveform` — same as desktop, file in the app's files dir.
 - `applyHotkeys/suspendHotkeys/onHotkey` — absent. The core treats a missing method as "no hotkeys".
 - New: `mediaSession(state)` — pushes play/pause, title, loop name to the foreground service
-  notification; `onMediaAction(cb)` receives play/pause/loop-toggle from notification and headset.
-- New: `keepAwake(bool)`.
+  notification; `onMediaAction(cb)` receives `play`, `pause` and `toggleLoop` from the lock
+  screen, the notification, a headset, and Android's audio focus.
+- New: `keepAwake({ on })` and `haptic()`.
+- New: `folderLabel(root)` — a readable path for a tree URI.
+
+Every method this section adds is optional; `src/ui-mobile/system.js` calls each only if the
+platform has it.
 
 The core must not import from `platform/`; it reads the adapter from `window.woodshed`, which
 the platform installs before the UI loads. Each UI has its own Vite config (`vite.config.mjs`
@@ -193,10 +198,15 @@ above 4.5:1 (see finding 10).
 
 ### 4.4 Feedback
 
-- Haptic tick on loop create, on activate, and on each loop wrap (Capacitor Haptics, togglable).
+- Haptic tick when a loop becomes the active one, on creating it or choosing it. `Haptics` in
+  the Player menu turns it off.
 - Snackbar with undo on delete.
-- Notification shows track and active loop name; its actions are play/pause and loop on/off.
-- "Keep awake" toggle in the app bar overflow, default on while playing.
+- The lock screen and the notification show the track and the active loop's name, with
+  play/pause and loop on/off.
+- A phone call or another app taking the audio pauses playback, and it resumes when a call
+  ends. Unplugging headphones pauses it.
+- The screen stays on while music plays. `Keep awake` in the Player menu turns that off.
+- `Diagnostics` in the Player menu shows the measurement overlays of §6, off by default.
 
 ## 5. Cache
 
