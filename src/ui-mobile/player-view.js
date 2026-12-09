@@ -8,6 +8,7 @@ import { session } from './session.js';
 import { initLanes } from './lanes.js';
 import { initLoopsSheet } from './loops-sheet.js';
 import { icon, iconButton, fmtTenths, snackbar } from './ui.js';
+import { removeLoop } from './remove-loop.js';
 
 const QUICK_LOOP_SEC = [5, 10, 20];
 const SKIP_CHOICES = 4;
@@ -51,7 +52,31 @@ export function initPlayer() {
   const speed = el('span', { class: 'mono speed' });
   const allBtn = el('button', { class: 'chip', text: 'Show all', hidden: true, onclick: () => lanes.showAll() });
   const loopChip = el('button', { class: 'chip loopchip', onclick: () => player.toggleLoop() });
-  const readout = el('div', { class: 'readout' }, time, speed, allBtn, loopChip);
+  // Deleting the active loop takes two presses: the first arms the button, the second
+  // deletes. It disarms by itself after a few seconds, on a tap elsewhere, or when the active
+  // loop changes.
+  const DISARM_MS = 3000;
+  let armedFor = null; // id of the loop the next press deletes
+  let disarmTimer = 0;
+  const disarm = () => {
+    clearTimeout(disarmTimer);
+    if (armedFor == null) return;
+    armedFor = null;
+    render();
+  };
+  const deleteBtn = el('button', {
+    class: 'btn icon delete', html: icon('close'),
+    onclick: () => {
+      const l = player.activeLoop;
+      if (!l) return;
+      if (armedFor === l.id) { disarm(); removeLoop(l); return; }
+      armedFor = l.id;
+      clearTimeout(disarmTimer);
+      disarmTimer = setTimeout(disarm, DISARM_MS);
+      render();
+    },
+  });
+  const readout = el('div', { class: 'readout' }, time, speed, allBtn, loopChip, deleteBtn);
 
   // ---- nudge row ----
   const edgeLabel = el('button', {
@@ -151,6 +176,11 @@ export function initPlayer() {
       ? [el('span', { class: 'name', text: l.name }), el('span', { class: 'mono', text: `${fmtTime(l.startSec)}–${fmtTime(l.endSec)}` })]
       : [el('span', { text: 'Loop off' })]));
 
+    if (armedFor !== (l?.id ?? null)) { armedFor = null; clearTimeout(disarmTimer); }
+    deleteBtn.hidden = !l;
+    deleteBtn.classList.toggle('armed', armedFor != null);
+    deleteBtn.setAttribute('aria-label', armedFor != null ? 'Confirm delete' : 'Delete loop');
+
     setA.classList.toggle('active', session.pendingA != null);
     setB.disabled = !l && session.pendingA == null;
 
@@ -181,6 +211,7 @@ export function initPlayer() {
   // A tap anywhere but the nudge row or the lane puts the selected edge away; same for the menu.
   document.addEventListener('pointerdown', (ev) => {
     if (!menu.hidden && !appbar.contains(ev.target)) menu.hidden = true;
+    if (armedFor != null && !deleteBtn.contains(ev.target)) disarm();
     if (session.edge && !nudgeRow.contains(ev.target) && ev.target !== lane) { session.edge = null; emit('ui'); }
   });
 
