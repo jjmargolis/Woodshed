@@ -1,11 +1,12 @@
-// Spike 2 entry (ANDROID.md §6): the mobile UI inside the Capacitor shell. The file source is
-// still spike 1's picker adapter; what is new is the bridge to the native playback service
-// and a report of what the audio did while the screen was off.
+// App entry while the spikes run (ANDROID.md §6): the mobile UI inside the Capacitor shell on
+// the Android adapter, with the measurement overlays: the HUD, the report of what the audio
+// did while the screen was off, and the folder-walk time.
 import '../phone/errors.js';
-import '../phone/adapter.js';
+import '../../src/platform/android/adapter.js';
 import '../phone/latency.js';
 import '../phone/hud.js';
 import './lock-report.js';
+import './scan-report.js';
 
 // The UI and the media bridge load after the adapter: the core reads window.woodshed as its
 // modules load.
