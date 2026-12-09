@@ -15,6 +15,7 @@ Target device: Samsung Galaxy S24 Ultra (Android 14+, Snapdragon 8 Gen 3, 6.8" a
 | Audio engine | Keep Web Audio + WSOLA worklet | Sample-exact loop wraps and pitch-preserving slow-down are already built and tested. Native Media3 is the fallback only if §6 spike 2 fails. |
 | Hotkeys | Dropped on Android | No system-wide hotkeys exist on Android. The in-app keydown path stays in core so a Bluetooth page pedal still works later; it is not a feature of the MVP. |
 | MVP | Looping a passage, with the saved-loop model and its on-screen presentation | Everything else (metronome, tempo map, speed ladder) is phase A4 or later. |
+| Favorites | In the MVP, and the Library's default view | Only a small subset of the phone's tracks matter; the rest must stay out of the way. |
 | Files | Phone-local MP3s via a one-time SAF folder pick | Keeps the relative-path track key, so `library.json` from the PC carries loops across. |
 | Background playback | Yes: foreground service + MediaSession | Screen-off practice and lock-screen controls. |
 | Caches | Waveform peaks: keep. Decoded PCM disk cache: drop. | §5. |
@@ -86,9 +87,15 @@ Primary actions live in the bottom third.
 
 ### 4.1 Screens
 
-**Library.** Search field, favorites filter chip, "with loops" chip, list rows (name, folder,
-duration, star, loop count). Tap opens Player. First launch shows a single "Choose music folder"
-button that opens the SAF picker.
+**Library.** Favorites first: the phone holds far more tracks than the handful in practice, so
+the screen opens on a **Favorites** tab and **All** is the second tab. Each row has a star that
+toggles favorite in place, on both tabs. Rows show name, folder, duration, loop count. Search
+field and a "with loops" chip apply within the current tab. Tap a row to open Player; the star in
+the Player app bar toggles the same flag. The Favorites tab is the home screen: back from Player
+returns to it. An empty Favorites tab shows one line of hint and a button to the All tab. First
+launch shows a single "Choose music folder" button that opens the SAF picker. Favorites are the
+existing `favorite` flag in `library.json`, so the PC's stars carry over with the file (A4
+import).
 
 **Player.** Top to bottom:
 
