@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Woodshed</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Woodshed</h1>
+    <div class="topbar-right">
+      <button id="hotkeys-btn" class="btn small hotkeys"></button>
+      <button id="settings-btn" class="btn icon" title="Settings"></button>
+    </div>
+  </header>
+  <main class="layout">
+    <aside id="library" class="pane"></aside>
+    <section class="pane player">
+      <div id="now-playing"></div>
+      <div id="timeline-wrap" class="timeline-wrap"><canvas id="timeline"></canvas></div>
+      <div id="transport"></div>
+      <div class="bench">
+        <div id="metronome" class="metro"></div>
+        <div class="lists">
+          <div id="loops"></div>
+          <div id="tempo"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="settings" class="overlay" hidden></div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
