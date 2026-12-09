@@ -152,16 +152,21 @@ line hint and a "Pick songs" button.
    below it moves): `−1s  −0.1s  [A 1:04.2]  +0.1s  +1s` acting on the selected edge; tap the
    center label to switch edges. Dismisses on tap outside.
 6. **Transport row** (72 dp): `−skip`, previous, play/pause (72 dp round, centered), next,
-   `+skip`. One row replaces the desktop's skip ladders.
-7. **Skip chooser** (48 dp): segmented `1s  3s  5s  10s`, the size of the two skip buttons.
-8. **Loop row** (48 dp): `Set A`, `Set B`, then quick-loop chips `last 5s`, `last 10s`,
+   `+skip`. One row replaces the desktop's skip ladders. Rows 6 to 9 share one grid of five
+   equal columns, so every button below the transport has one size (about 65 × 48 dp at
+   384 dp) and each sits under a transport button.
+7. **Skip row** (48 dp): the label `Skip`, then `1s  3s  5s  10s`, the size of the two skip
+   buttons.
+8. **Loop row** (48 dp): `Set A`, `Set B`, then quick-loop buttons `last 5s`, `last 10s`,
    `last 20s`. Set A with no active loop drops a pending start marker; Set B then creates and
    activates the loop, named `loop N`. With an active loop, Set A / Set B move that loop's
    start / end to the playhead. This is the fiddler's path: play, tap A, tap B.
-9. **Speed row** (48 dp): horizontally scrolling chips `1×  0.9  0.8  0.75  0.7  0.6  0.5` from
-   `slowRates`. Single active; tapping the active one returns to 1×. Each song keeps its own
+9. **Speed row** (48 dp): `1×  0.9  0.8  0.7  0.6`, five so that they fill the row exactly.
+   Single active; tapping the active one returns to 1×. Each song keeps its own
    speed (`rate` on its `library.json` entry) and gets it back when reopened.
 10. **Loops sheet**: a bottom sheet peeking 48 dp (handle, active loop name, loop count).
+    With no loop active the bar reads `Loops` and carries a fleuron on the screen's centre
+    line, under the handle.
     Expanded: the track's loops sorted by start, each row with color swatch, name, range,
     length; tap to activate; swipe left to delete with undo snackbar; tap the pencil to open
     the edit sheet (name, 8 swatches, delete).
