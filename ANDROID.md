@@ -112,7 +112,13 @@ line hint and a "Pick songs" button.
    (active one solid, others at 45%, overlapping loops on separate rows), playhead tick, and a
    hairline box showing the main lane's viewport. Tap a band to activate it. Drag the box to
    pan when zoomed; tap outside it to move it there.
-3. **Main lane** (takes the spare height, 100 dp minimum): zoomable waveform. Played portion in
+3. **Main lane** (takes the spare height, 100 dp minimum). Across its top, a 30 dp **time
+   ruler**: a tape of one-second cells, alternately shaded, on the same time-to-pixel mapping
+   as the waveform, so it scrolls and scales with it. Cells stay one second while a second is
+   at least 8 dp wide; zoomed further out they become 5, 10, 30 or 60 s (5 s for a whole
+   3.5-minute tune, 10 s for 7 minutes). Zoomed in, each cell gains half-second ticks from
+   48 dp per second and tenth-second ticks from 160. `m:ss` labels sit on cell boundaries at
+   least 64 dp apart. Below it, the zoomable waveform. Played portion in
    ink, unplayed in line color. Under the waveform, every loop is a bar; loops that overlap in
    time sit on separate rows (first-fit by start time, at most 4 rows). Tap a bar to activate
    its loop. The active loop tints the waveform and carries two knobs, A and B, in a 48 dp
