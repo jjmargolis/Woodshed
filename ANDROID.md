@@ -7,6 +7,13 @@ shared core. This document covers only what changes for the phone.
 Target device: Samsung Galaxy S24 Ultra (Android 14+, Snapdragon 8 Gen 3, 6.8" at roughly
 384×824 dp portrait, S Pen). Nothing else is tested.
 
+## 0. UI rules
+
+- Every title and label is at most two words: screen titles, tabs, buttons, chips, sheet
+  headers, settings rows. Descriptions (hints, snackbar text, empty-state copy) may run longer.
+  Content such as a track name is not a label.
+- Nothing is hold-to-press. Every control is a tap or a toggle.
+
 ## 1. Decisions
 
 | Question | Decision | Why |
@@ -15,7 +22,7 @@ Target device: Samsung Galaxy S24 Ultra (Android 14+, Snapdragon 8 Gen 3, 6.8" a
 | Audio engine | Keep Web Audio + WSOLA worklet | Sample-exact loop wraps and pitch-preserving slow-down are already built and tested. Native Media3 is the fallback only if §6 spike 2 fails. |
 | Hotkeys | Dropped on Android | No system-wide hotkeys exist on Android. The in-app keydown path stays in core so a Bluetooth page pedal still works later; it is not a feature of the MVP. |
 | MVP | Looping a passage, with the saved-loop model and its on-screen presentation | Everything else (metronome, tempo map, speed ladder) is phase A4 or later. |
-| Favorites | In the MVP, and the Library's default view | Only a small subset of the phone's tracks matter; the rest must stay out of the way. |
+| Which songs show | A song picker in Settings; only picked songs appear anywhere in the app. No favorites. | Only a small subset of the phone's tracks matter. Picking is a deliberate settings act, so nothing in the player can accidentally drop a song. |
 | Files | Phone-local MP3s via a one-time SAF folder pick | Keeps the relative-path track key, so `library.json` from the PC carries loops across. |
 | Background playback | Yes: foreground service + MediaSession | Screen-off practice and lock-screen controls. |
 | Caches | Waveform peaks: keep. Decoded PCM disk cache: drop. | §5. |
@@ -53,7 +60,7 @@ The core must not import from `platform/`; it receives the adapter at boot. Vite
 entries (`ui-desktop`, `ui-mobile`) from one config; Capacitor's `webDir` points at the mobile
 output.
 
-## 3. Design review of the current UI, against mobile
+## 3. Design review
 
 Measured against Material 3 touch guidance (48 dp minimum target, 8 dp spacing), the 384 dp
 portrait width, and the fact that the user is holding a fiddle.
@@ -77,29 +84,25 @@ portrait width, and the fact that the user is holding a fiddle.
 What survives untouched: the loop model and all its rules in `player.js` and `loops.js`. One
 active loop; activating jumps the playhead inside; a manual seek or skip outside the loop turns it
 off unless `constrainSkipToLoop`; quick loop is playhead ± N; minimum 0.2 s; per-loop color;
-`activeLoopId` persisted; session restore; favorites. The redesign changes presentation and
+`activeLoopId` persisted; session restore. The redesign changes presentation and
 input, not semantics.
 
-## 4. Mobile MVP design
+## 4. MVP design
 
 Portrait first. The phone sits on a music stand; the user's hands are mostly on the instrument.
 Primary actions live in the bottom third.
 
 ### 4.1 Screens
 
-**Library.** Favorites first: the phone holds far more tracks than the handful in practice, so
-the screen opens on a **Favorites** tab and **All** is the second tab. Each row has a star that
-toggles favorite in place, on both tabs. Rows show name, folder, duration, loop count. Search
-field and a "with loops" chip apply within the current tab. Tap a row to open Player; the star in
-the Player app bar toggles the same flag. The Favorites tab is the home screen: back from Player
-returns to it. An empty Favorites tab shows one line of hint and a button to the All tab. First
-launch shows a single "Choose music folder" button that opens the SAF picker. Favorites are the
-existing `favorite` flag in `library.json`, so the PC's stars carry over with the file (A4
-import).
+**Library.** Shows only the songs picked in Settings (§4.2), sorted by folder then name.
+Rows show name, folder, duration, loop count; a search field and a "with loops" chip filter the
+list. Tap a row to open Player; back from Player returns here. First launch shows one button,
+"Music folder", that opens the SAF picker, then opens the song picker. An empty list shows a one
+line hint and a "Pick songs" button.
 
 **Player.** Top to bottom:
 
-1. **App bar** (56 dp): back, track name (ellipsis), favorite star, overflow (settings, rescan).
+1. **App bar** (56 dp): back, track name (ellipsis), overflow (Settings, Rescan).
 2. **Overview strip** (40 dp): full-track waveform at low contrast, all saved loops as bands
    (active one solid, others at 45%), playhead tick, and a hairline box showing the main lane's
    viewport. Tap a band to activate it. Drag the box to pan when zoomed.
@@ -130,21 +133,39 @@ import).
 Landscape: timeline block takes the top half at full width; rows 6 to 8 collapse to two rows
 below it; the loops sheet becomes a right-side panel at ≥ 840 dp.
 
-### 4.2 Visual language
+### 4.2 Song picker
+
+Settings has one screen, **Songs**, that decides what the app shows. It lists every MP3 under the
+music folder, grouped by folder, each row with a 48 dp checkbox; a search field and per-folder
+"All" / "None" buttons speed up bulk picking. Rules that make unpicking deliberate:
+
+- Nothing in Library or Player can unpick a song. The picker is the only place.
+- Changes are staged. The screen's single action button reads `Apply · N songs`; leaving without
+  it discards the staging and says so in a snackbar.
+- A row being unpicked stays in place, struck through, until Apply, so a stray tap is visible and
+  a second tap restores it.
+- If Apply would remove any songs, a dialog names the count and asks once. Adding never asks.
+- Unpicking never deletes practice data; the track's loops stay in `library.json` and return
+  when the song is picked again.
+
+Stored as `shownKeys: string[]` in `settings.json` (schema bump to v4). `favorite` in
+`library.json` is left alone for the desktop build and ignored on Android.
+
+### 4.3 Visual language
 
 Parchment, panel, ink, terracotta, slate: unchanged from PLAN.md. Hairlines instead of shadows.
 Bitter for labels, IBM Plex Mono for every number. Buttons are rectangles with a 1 px ink border
 and a 1 px pressed shift. The play button is the one circle. Light theme only. All text at or
 above 4.5:1 (see finding 10).
 
-### 4.3 Feedback
+### 4.4 Feedback
 
 - Haptic tick on loop create, on activate, and on each loop wrap (Capacitor Haptics, togglable).
 - Snackbar with undo on delete.
 - Notification shows track and active loop name; its actions are play/pause and loop on/off.
-- Keep-screen-awake toggle in the app bar overflow, default on while playing.
+- "Keep awake" toggle in the app bar overflow, default on while playing.
 
-## 5. Cache decision
+## 5. Cache
 
 Decoded PCM disk cache (the 1 GB LRU of 16-bit PCM in `data/pcm/`) is **off on Android**.
 
@@ -162,7 +183,7 @@ draws before decode finishes. Kept in memory: the current track's decoded `Audio
 Revisit only if spike 1 shows decode above 6 s; the fix would then be a native-side cache with a
 256 MB cap, not the PC design.
 
-## 6. Spikes, in order
+## 6. Spikes
 
 Each is a day or less and gates what follows.
 
@@ -185,13 +206,13 @@ Each is a day or less and gates what follows.
 - **A1** Platform. Split `src/` into `core/`, `platform/`, `ui-desktop/`, `ui-mobile/` (desktop
   must still run; `npm start` is the regression test). `WoodshedPlugin` in Kotlin: SAF pick and
   persist, tree walk, content URIs, JSON file store, backups. Bundle fonts.
-- **A2** Mobile MVP UI per §4: Library, Player, loops sheet, A/B, nudge, quick loop, zoom.
+- **A2** Mobile MVP UI per §4: Library, song picker, Player, loops sheet, A/B, nudge, quick loop, zoom.
 - **A3** Background: foreground service, MediaSession actions, audio focus (pause on call,
   resume on regain), keep-awake, haptics.
 - **A4** Later: speed-row refinements, metronome as its own screen, tempo lane, Bluetooth pedal
   key mapping, dark "workshop at night" theme, `library.json` import from the PC.
 
-## 8. Non-goals for Android v1
+## 8. Non-goals
 
 No metronome, no tempo map, no hotkeys, no tablet-specific layout beyond the ≥ 840 dp rule,
 no Play Store packaging (sideloaded debug build), no iOS, no formats beyond MP3.
