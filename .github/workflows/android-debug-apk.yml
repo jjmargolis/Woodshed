@@ -1,0 +1,68 @@
+# Builds the sideloadable debug APK (ANDROID.md §6) and attaches it to the run as a single
+# .apk file, so it can be downloaded and installed straight from a phone's browser.
+name: Build Android debug APK
+
+on:
+  push:
+    branches: [android]
+    paths-ignore: ['**.md', 'docs/**']
+  pull_request:
+    branches: [android]
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+
+# A newer push to the same branch replaces a build still in progress.
+concurrency:
+  group: android-debug-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1' # the desktop shell is not part of this build
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Label the build with its commit
+        run: echo "BUILD_LABEL=$(echo '${{ github.event.pull_request.head.sha || github.sha }}' | cut -c1-7)" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24 # Capacitor 9's CLI requires it
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build the web app and sync it into the Android project
+        run: npm run build:android
+
+      - name: Assemble the debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon -PbuildNumber=${{ github.run_number }} -PbuildLabel=${{ env.BUILD_LABEL }}
+
+      - name: Name the APK after the build
+        run: mv android/app/build/outputs/apk/debug/app-debug.apk "woodshed-${{ github.run_number }}-${{ env.BUILD_LABEL }}.apk"
+
+      - name: Attach the APK to the run
+        uses: actions/upload-artifact@v7
+        with:
+          path: woodshed-*.apk
+          archive: false # a plain .apk download, no zip to unpack on the phone
+          if-no-files-found: error
+          retention-days: 30

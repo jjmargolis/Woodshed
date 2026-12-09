@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  root: 'src/renderer',
+  root: 'src/ui-desktop',
   base: './',
-  build: { outDir: '../../dist/renderer', emptyOutDir: true, target: 'chrome130' },
+  build: { outDir: '../../dist/desktop', emptyOutDir: true, target: 'chrome130' },
 });

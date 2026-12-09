@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { keyToAccelerator } from '../src/renderer/accelerator.js';
+import { keyToAccelerator } from '../src/ui-desktop/accelerator.js';
 
 const ev = (code, mods = {}) => ({ code, ctrlKey: false, altKey: false, shiftKey: false, metaKey: false, ...mods });
 

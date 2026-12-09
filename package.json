@@ -3,16 +3,24 @@
   "version": "0.1.0",
   "private": true,
   "description": "Personal practice-along music player: play a track, loop the hard parts, don't lose your place.",
-  "main": "src/main/main.js",
+  "main": "src/platform/electron/main.js",
   "scripts": {
     "start": "vite build && electron .",
     "build": "vite build",
     "watch": "vite build --watch",
+    "spike": "vite build -c vite.spike.config.mjs && node spike/phone/serve.mjs",
     "electron": "electron .",
     "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/make-shortcut.ps1",
-    "test": "node --test \"test/*.test.js\" \"test/*.test.mjs\""
+    "test": "node --test \"test/*.test.js\" \"test/*.test.mjs\"",
+    "build:mobile": "vite build -c vite.mobile.config.mjs",
+    "build:android": "vite build -c vite.android.config.mjs && cap sync android"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/cli": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
+    "@fontsource/bitter": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "electron": "^44.3.0",
     "vite": "^8.2.2"
   }

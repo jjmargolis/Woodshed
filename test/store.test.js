@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { JsonStore } = require('../src/main/store');
+const { JsonStore } = require('../src/platform/electron/store');
 
 function tmpDir() { return fs.mkdtempSync(path.join(os.tmpdir(), 'woodshed-store-')); }
 
