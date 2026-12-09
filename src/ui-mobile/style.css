@@ -144,6 +144,17 @@ button { touch-action: manipulation; cursor: pointer; }
 .loopchip { flex: 0 1 auto !important; min-width: 0; }
 .loopchip .name { min-width: 0; }
 .readout.zoomed .loopchip .mono { display: none; }
+/* Delete for the active loop: a red X that fills and rocks once armed; the next press deletes. */
+.readout .delete { border-color: var(--ink); color: var(--terra); }
+.readout .delete svg { stroke-width: 2.4; }
+.readout .delete.armed { background: var(--terra); color: var(--parchment); }
+.readout .delete.armed svg { animation: rock 0.9s ease-in-out infinite; }
+@keyframes rock {
+  0%, 100% { transform: rotate(0) scale(1); }
+  25% { transform: rotate(-14deg) scale(1.12); }
+  75% { transform: rotate(14deg) scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) { .readout .delete.armed svg { animation: none; } }
 
 /* Takes the readout's place while an edge is selected, so nothing below it moves. */
 .nudge { flex: none; height: var(--touch); display: grid; grid-template-columns: 1fr 1fr 1.6fr 1fr 1fr; gap: 6px; padding: 0 var(--gutter); }

@@ -144,6 +144,10 @@ line hint and a "Pick songs" button.
    in `lanes.js` (`xOf`, `tOf`) over one view window.
 4. **Readout row** (48 dp): `m:ss / m:ss` mono, speed if not 1×, `Show all` while zoomed, loop
    chip (name and range, tap = loop on/off; same semantics as the desktop loop-status button).
+   With a loop active, a square delete button with a red X sits to the chip's right. It takes
+   two presses: the first arms it (it fills red and the X rocks), the second deletes the loop,
+   with the same undo snackbar as the loops sheet. It disarms after 3 s, on a tap elsewhere,
+   or when the active loop changes.
 5. **Nudge row** (48 dp, takes the readout row's place while an edge is selected, so no control
    below it moves): `−1s  −0.1s  [A 1:04.2]  +0.1s  +1s` acting on the selected edge; tap the
    center label to switch edges. Dismisses on tap outside.
@@ -293,3 +297,17 @@ Each is a day or less and gates what follows.
 
 No metronome, no tempo map, no hotkeys, no tablet-specific layout beyond the ≥ 840 dp rule,
 no Play Store packaging (sideloaded debug build), no iOS, no formats beyond MP3 and M4A.
+
+## 9. Unverified
+
+Built and compiling, not yet proven. Jacob's call (2026-12-09): none of these block; each is
+checked when something breaks.
+
+- A full pass of the build 5 phone test. Partly run on the S24 with no failures seen: folder
+  pick, saved loops after a restart, a phone call pausing and resuming, loop on/off from the
+  lock screen, the screen staying on.
+- Spike 3's number: the folder-walk time for the full library (pass is under 2 s). The
+  `Diagnostics` banner shows it.
+- Whether the WebView counts underruns while the screen is off (spike 2's open question).
+- The desktop app on Windows after the `src/` split. It starts on Linux; `npm start` on the
+  laptop is the check.
