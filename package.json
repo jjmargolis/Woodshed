@@ -8,6 +8,7 @@
     "start": "vite build && electron .",
     "build": "vite build",
     "watch": "vite build --watch",
+    "spike": "vite build -c vite.spike.config.mjs && node spike/phone/serve.mjs",
     "electron": "electron .",
     "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/make-shortcut.ps1",
     "test": "node --test \"test/*.test.js\" \"test/*.test.mjs\""

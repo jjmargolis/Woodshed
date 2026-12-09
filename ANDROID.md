@@ -192,6 +192,9 @@ Each is a day or less and gates what follows.
    the LAN, open in Chrome on the S24. Measure: decode time for the longest track; CPU and
    dropouts at 0.6× stereo through the worklet for a full loop session; whether exact loop
    wraps stay click-free. Pass: no dropouts, decode under 6 s.
+   Run: `npm run spike`, open the printed `https://<pc-ip>:8443/` on the phone and accept the
+   self-signed cert (AudioWorklet needs a secure context). The HUD shows decode time and
+   `playbackStats` underruns; press Reset after loading so the count covers only the session.
 2. **Audio with the screen off.** Capacitor scaffold with the same stub, plus a foreground
    service (`FOREGROUND_SERVICE_MEDIA_PLAYBACK`) and MediaSession. Play, lock the phone, wait
    five minutes, confirm audio never stopped and the notification controls work. Also confirm
