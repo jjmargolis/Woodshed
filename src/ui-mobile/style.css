@@ -122,7 +122,10 @@ button { touch-action: manipulation; cursor: pointer; }
 .fleuron.inline { flex: 1 1 0; min-width: 0; align-self: center; color: var(--ink-soft); container-type: inline-size; }
 .fleuron.inline svg { width: 62px; }
 @container (max-width: 90px) { .fleuron.inline svg { display: none; } }
-.appbar.ornate h1, .group .meta { flex: 0 1 auto; }
+/* In a title bar the sprig sits on the screen's centre line, whatever stands either side. The
+   two bars that carry it have short fixed titles, so it cannot meet the text. */
+.appbar.ornate .fleuron.inline { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); container-type: normal; }
+.group .meta { flex: 0 1 auto; }
 .group .btn { flex: none; }
 .peek-label { align-items: center; }
 .sheet .empty { padding: 34px 32px 40px; }
