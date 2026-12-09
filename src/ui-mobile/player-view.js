@@ -12,6 +12,9 @@ import { removeLoop } from './remove-loop.js';
 
 const QUICK_LOOP_SEC = [5, 10, 20];
 const SKIP_CHOICES = 4;
+// The speed row is one row of five equal cells. The song's own speed still shows in the readout
+// if it was set to some other rate elsewhere.
+const SPEEDS = [1, 0.9, 0.8, 0.7, 0.6];
 
 export function initPlayer() {
   let skipSec = 5;
@@ -107,11 +110,12 @@ export function initPlayer() {
     else snackbar('Play a little further, then tap Set B.');
     emit('ui');
   } });
-  const loopRow = el('div', { class: 'looprow' }, setA, setB,
-    ...QUICK_LOOP_SEC.map((n) => el('button', { class: 'chip mono', text: `last ${n}s`, onclick: () => quickLoop(-n) })));
+  const loopRow = el('div', { class: 'row5' }, setA, setB,
+    ...QUICK_LOOP_SEC.map((n) => el('button', { class: 'chip mono', text: `last\n${n}s`, 'aria-label': `Loop the last ${n} seconds`, onclick: () => quickLoop(-n) })));
 
   // ---- skip chooser + transport ----
-  const skipSeg = el('div', { class: 'segmented', role: 'group', 'aria-label': 'Skip size' });
+  // Five equal cells like every control row: a label, then the four sizes the −/+ buttons can take.
+  const skipSeg = el('div', { class: 'row5', role: 'group', 'aria-label': 'Skip size' });
   const skipBack = el('button', { class: 'btn mono skip', onclick: () => player.skip(-skipSec) });
   const skipFwd = el('button', { class: 'btn mono skip', onclick: () => player.skip(skipSec) });
   const playBtn = el('button', { class: 'btn play', onclick: () => player.toggle() });
@@ -125,7 +129,7 @@ export function initPlayer() {
   function renderSkip() {
     const choices = state.settings.skipIncrementsSec.slice(0, SKIP_CHOICES);
     if (!choices.includes(skipSec)) skipSec = choices[Math.min(2, choices.length - 1)];
-    skipSeg.replaceChildren(...choices.map((n) => el('button', {
+    skipSeg.replaceChildren(el('span', { class: 'rowlabel', text: 'Skip' }), ...choices.map((n) => el('button', {
       class: `btn mono${n === skipSec ? ' active' : ''}`, text: sec(n), 'aria-pressed': n === skipSec,
       onclick: () => { skipSec = n; renderSkip(); },
     })));
@@ -134,10 +138,9 @@ export function initPlayer() {
   }
 
   // ---- speed row ----
-  const speedRow = el('div', { class: 'speedrow' });
+  const speedRow = el('div', { class: 'row5', role: 'group', 'aria-label': 'Speed' });
   function renderSpeed() {
-    const rates = [1, ...[...state.settings.slowRates].sort((a, b) => b - a)];
-    speedRow.replaceChildren(...rates.map((r) => el('button', {
+    speedRow.replaceChildren(...SPEEDS.map((r) => el('button', {
       class: `chip mono${player.rate === r ? ' active' : ''}`, text: rateLabel(r), 'aria-pressed': player.rate === r,
       onclick: () => (r === 1 ? player.setRate(1) : player.toggleRate(r)),
     })));
