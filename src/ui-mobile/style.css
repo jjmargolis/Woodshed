@@ -8,6 +8,7 @@
   --terra: #B15C36;
   --line: #A6926C;
   --line-soft: rgba(166, 146, 108, 0.45);
+  --ink-soft: #8C7A58;
   --serif: 'Bitter', 'Roboto Slab', Georgia, serif;
   --mono: 'IBM Plex Mono', Consolas, 'Courier New', monospace;
   --touch: 48px;
@@ -107,6 +108,38 @@ button { touch-action: manipulation; cursor: pointer; }
 .row.current { background: var(--panel); }
 .row:active { background: var(--panel); }
 
+/* ---- fleurons: ornament in the empty space, never a control ---- */
+.fleuron { flex: none; display: flex; justify-content: center; line-height: 0; pointer-events: none; }
+.fleuron svg { height: auto; }
+.fleuron .cut { fill: var(--parchment); }
+.fleuron .cut-line { fill: none; stroke: var(--parchment); }
+.fleuron.centre svg { width: 150px; }
+.fleuron.tail { padding: 30px 0 34px; color: var(--ink-soft); }
+.fleuron.tail svg { width: 280px; }
+.fleuron.rule svg { width: 170px; }
+/* Inline: the spare width of a bar. The text beside it keeps its natural width and the sprig
+   takes the rest, centred; below 90 px of room it is left out, never cropped. */
+.fleuron.inline { flex: 1 1 0; min-width: 0; align-self: center; color: var(--ink-soft); container-type: inline-size; }
+.fleuron.inline svg { width: 62px; }
+@container (max-width: 90px) { .fleuron.inline svg { display: none; } }
+/* In a title bar the sprig sits on the screen's centre line, whatever stands either side. The
+   two bars that carry it have short fixed titles, so it cannot meet the text. */
+.appbar.ornate .fleuron.inline { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); container-type: normal; }
+.group .meta, .appbar.trailing h1 { flex: 0 1 auto; }
+/* End: the same bargain as inline, but set against the right-hand edge of the gap. */
+.fleuron.end, .fleuron.end-small { flex: 1 1 0; min-width: 0; align-self: center; justify-content: flex-end; color: var(--ink-soft); container-type: inline-size; }
+.fleuron.end svg { width: 69px; }
+.fleuron.end-small svg { width: 27px; }
+@container (max-width: 96px) { .fleuron.end svg { display: none; } }
+@container (max-width: 48px) { .fleuron.end-small svg { display: none; } }
+.appbar .fleuron.end-small { padding-right: 4px; }
+/* An emptied slot must not cost its neighbours the row's gap. */
+.readout .fleuron.end { margin-left: -8px; }
+.group .btn { flex: none; }
+.peek-label { align-items: center; }
+.sheet .empty { padding: 34px 32px 40px; }
+.sheet .fleuron { color: var(--ink-soft); }
+
 /* ---- song picker ---- */
 .folder-row, .group {
   flex: none; min-height: 64px;
@@ -144,6 +177,17 @@ button { touch-action: manipulation; cursor: pointer; }
 .loopchip { flex: 0 1 auto !important; min-width: 0; }
 .loopchip .name { min-width: 0; }
 .readout.zoomed .loopchip .mono { display: none; }
+/* Delete for the active loop: a red X that fills and rocks once armed; the next press deletes. */
+.readout .delete { border-color: var(--ink); color: var(--terra); }
+.readout .delete svg { stroke-width: 2.4; }
+.readout .delete.armed { background: var(--terra); color: var(--parchment); }
+.readout .delete.armed svg { animation: rock 0.9s ease-in-out infinite; }
+@keyframes rock {
+  0%, 100% { transform: rotate(0) scale(1); }
+  25% { transform: rotate(-14deg) scale(1.12); }
+  75% { transform: rotate(14deg) scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) { .readout .delete.armed svg { animation: none; } }
 
 /* Takes the readout's place while an edge is selected, so nothing below it moves. */
 .nudge { flex: none; height: var(--touch); display: grid; grid-template-columns: 1fr 1fr 1.6fr 1fr 1fr; gap: 6px; padding: 0 var(--gutter); }
@@ -214,6 +258,9 @@ button { touch-action: manipulation; cursor: pointer; }
 }
 .scrim.bottom .dialog { width: 100%; max-width: none; border-width: 1px 0 0; padding-bottom: calc(20px + var(--safe-b)); }
 .dialog h2 { font-size: 19px; font-weight: 600; }
+.dialog.centered { text-align: center; }
+.dialog.centered .dialog-actions { justify-content: center; }
+.dialog .fleuron { margin: -6px 0 -4px; }
 .dialog .search { flex: none; width: 100%; }
 .dialog-actions { display: flex; gap: 8px; justify-content: flex-end; }
 .dialog-actions .btn { min-width: 96px; }
@@ -245,4 +292,6 @@ button { touch-action: manipulation; cursor: pointer; }
   .transport { height: 60px; }
   .transport .btn { height: var(--touch); width: 56px; }
   .transport .play { width: 60px; height: 60px; }
+  .fleuron.centre svg { width: 96px; }
+  .empty { padding-top: 24px; }
 }

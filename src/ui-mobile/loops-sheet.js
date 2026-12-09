@@ -1,8 +1,9 @@
 // Loops sheet (ANDROID.md §4.1 item 9): a bottom sheet that peeks with the loop count and
 // opens to the track's loops. Tap a row to activate, swipe it left to delete (with undo),
 // tap the pencil to rename, recolor or delete.
-import { state, on, emit, player, touch, updateLoop, deleteLoop, LOOP_COLORS, el } from './core.js';
-import { icon, iconButton, fmtTenths, snackbar } from './ui.js';
+import { on, player, updateLoop, LOOP_COLORS, el } from './core.js';
+import { icon, iconButton, fmtTenths, fleuron } from './ui.js';
+import { removeLoop } from './remove-loop.js';
 
 const SWIPE_DELETE_PX = 96;
 
@@ -18,19 +19,6 @@ export function initLoopsSheet() {
   function setOpen(open) {
     node.classList.toggle('open', open);
     peek.setAttribute('aria-expanded', open);
-  }
-
-  function remove(loop) {
-    const e = player.entry;
-    const key = state.currentKey;
-    const wasActive = e.activeLoopId === loop.id;
-    deleteLoop(loop.id);
-    snackbar(`Deleted ${loop.name}`, { label: 'Undo', run: () => {
-      if (state.currentKey !== key) return;
-      e.loops.push(loop);
-      touch(key);
-      if (wasActive) player.setActiveLoop(loop.id); else emit('loop');
-    } });
   }
 
   function row(l, active) {
@@ -56,7 +44,7 @@ export function initLoopsSheet() {
       const dx = ev.clientX - x0;
       x0 = null;
       r.style.transform = '';
-      if (ev.type === 'pointerup' && dx < -SWIPE_DELETE_PX) remove(l);
+      if (ev.type === 'pointerup' && dx < -SWIPE_DELETE_PX) removeLoop(l);
     };
     r.addEventListener('pointerup', end);
     r.addEventListener('pointercancel', end);
@@ -79,7 +67,7 @@ export function initLoopsSheet() {
         el('h2', { text: 'Edit loop' }),
         name, swatches,
         el('div', { class: 'dialog-actions' },
-          el('button', { class: 'btn', text: 'Delete', onclick: () => { close(); remove(l); } }),
+          el('button', { class: 'btn', text: 'Delete', onclick: () => { close(); removeLoop(l); } }),
           el('button', { class: 'btn solid', text: 'Done', onclick: () => { name.blur(); close(); } }))));
     document.body.append(host);
   }
@@ -90,10 +78,11 @@ export function initLoopsSheet() {
     const active = player.activeLoop;
     label.replaceChildren(
       el('span', { text: active ? active.name : 'Loops' }),
+      fleuron('inline'),
       el('span', { class: 'mono', text: String(loops.length) }));
     list.replaceChildren(...(loops.length
       ? loops.map((l) => row(l, l === active))
-      : [el('div', { class: 'empty' }, el('p', { text: 'No loops yet. Play, tap Set A, then Set B.' }))]));
+      : [el('div', { class: 'empty' }, el('p', { text: 'No loops yet. Play, tap Set A, then Set B.' }), fleuron('rule'))]));
   }
 
   on('track loop library', render);

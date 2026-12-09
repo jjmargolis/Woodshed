@@ -4,7 +4,7 @@ import { state, api, on, emit, saveSettings, el } from './core.js';
 import { back } from './nav.js';
 import { allFiles, probeDurations } from './scan.js';
 import { chooseMusicFolder } from './library-view.js';
-import { iconButton, snackbar, confirmDialog } from './ui.js';
+import { iconButton, snackbar, confirmDialog, fleuron } from './ui.js';
 
 export function initSongs() {
   let staged = new Set();
@@ -23,7 +23,7 @@ export function initSongs() {
   const list = el('div', { class: 'list' });
   const applyBtn = el('button', { class: 'btn solid wide', onclick: apply });
   const node = el('section', { class: 'screen' },
-    el('header', { class: 'appbar' }, iconButton('back', 'Back', back), el('h1', { text: 'Songs' })),
+    el('header', { class: 'appbar ornate' }, iconButton('back', 'Back', back), el('h1', { text: 'Songs' }), fleuron('inline')),
     el('div', { class: 'folder-row' },
       el('span', { class: 'meta' }, el('span', { class: 'name', text: 'Music folder' }), folderPath),
       el('button', { class: 'btn', text: 'Change', onclick: chooseMusicFolder })),
@@ -67,6 +67,7 @@ export function initSongs() {
       const keys = files.map((f) => f.key);
       nodes.push(el('div', { class: 'group', 'data-keys': keys.join('\n') },
         el('span', { class: 'meta' }, el('span', { class: 'name', text: folder || 'Top level' }), el('span', { class: 'sub mono count' })),
+        fleuron('inline'),
         el('button', { class: 'btn', text: 'All', onclick: () => setAll(keys, true) }),
         el('button', { class: 'btn', text: 'None', onclick: () => setAll(keys, false) })));
       for (const f of files) {
@@ -76,8 +77,9 @@ export function initSongs() {
           el('span', { class: 'name', text: f.name })));
       }
     }
-    if (!nodes.length) {
-      nodes.push(el('div', { class: 'empty' }, el('p', {
+    if (nodes.length) nodes.push(fleuron('tail'));
+    else {
+      nodes.push(el('div', { class: 'empty' }, fleuron('centre'), el('p', {
         text: state.scanning ? 'Scanning…' : state.scanError || (state.files.length ? 'No songs match.' : 'No MP3s in the music folder.'),
       })));
     }
