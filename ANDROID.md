@@ -89,8 +89,13 @@ input, not semantics.
 
 ## 4. MVP design
 
-Portrait first. The phone sits on a music stand; the user's hands are mostly on the instrument.
-Primary actions live in the bottom third.
+Portrait first. The phone sits on a music stand; the user's hands are mostly on the instrument
+and the stand's ledge covers the bottom edge of the screen. The controls sit directly under the
+waveform, transport first, and the bottom edge holds only the loops sheet's handle.
+
+Built in `src/ui-mobile/`. `npm run build:mobile` writes `dist/mobile/`: `index.html` expects
+the platform adapter, and `demo.html` runs the same UI in any browser over a synthesized library
+(`?seed` for picked songs with loops, `?fresh` for first launch).
 
 ### 4.1 Screens
 
@@ -103,35 +108,51 @@ line hint and a "Pick songs" button.
 **Player.** Top to bottom:
 
 1. **App bar** (56 dp): back, track name (ellipsis), overflow (Settings, Rescan).
-2. **Overview strip** (40 dp): full-track waveform at low contrast, all saved loops as bands
-   (active one solid, others at 45%), playhead tick, and a hairline box showing the main lane's
-   viewport. Tap a band to activate it. Drag the box to pan when zoomed.
-3. **Main lane** (120 dp): zoomable waveform. Played portion in ink, unplayed in line color.
-   Active loop drawn as a band with two handles, each a 24 dp wide knob extending below the
-   lane, 48 dp hit box. Inactive loops drawn as thin bands at the lane's top edge; tap to
-   activate. Gestures: tap or one-finger drag = seek/scrub (manual, so it releases the loop if
-   it leaves it, same as desktop); drag a handle = resize that edge; pinch = zoom around the
-   focal point; tap a handle without dragging = select that edge, which opens the nudge row.
-   When a loop becomes active the lane zooms to frame it with 25% context on each side.
-4. **Readout row** (32 dp): `m:ss / m:ss` mono, speed if not 1×, loop chip (name and range,
-   tap = loop on/off; same semantics as the desktop loop-status button).
-5. **Nudge row** (48 dp, shown only while an edge is selected): `−1s  −0.1s  [A 1:04.2]  +0.1s  +1s`
-   acting on the selected edge; tap the center label to switch edges. Dismisses on tap outside.
-6. **Loop row** (56 dp): `Set A`, `Set B`, then quick-loop chips `last 5s`, `last 10s`,
-   `last 20s` (increments configurable). Set A with no active loop drops a pending start marker;
-   Set B then creates and activates the loop, named `loop N`. With an active loop, Set A / Set B
-   move that loop's start / end to the playhead. This is the fiddler's path: play, tap A, tap B.
-7. **Transport row** (72 dp): `−skip`, previous, play/pause (72 dp round), next, `+skip`. The skip
-   increment is a segmented chooser above the row: `1  3  5  10` s.
-8. **Speed row** (40 dp): horizontally scrolling chips `1×  0.9  0.8  0.7  0.6  0.5`. Single
-   active; tapping the active one returns to 1×. Same toggle semantics as desktop.
-9. **Loops sheet**: a bottom sheet peeking 48 dp (handle plus active loop name). Expanded: the
-   track's loops sorted by start, each row with color dot, name, range, length; tap to activate;
-   swipe left to delete with undo snackbar; tap the pencil to open the edit sheet (name, 8
-   swatches, delete).
+2. **Overview strip** (48 dp): full-track waveform at low contrast, all saved loops as bands
+   (active one solid, others at 45%, overlapping loops on separate rows), playhead tick, and a
+   hairline box showing the main lane's viewport. Tap a band to activate it. Drag the box to
+   pan when zoomed; tap outside it to move it there.
+3. **Main lane** (takes the spare height, 100 dp minimum): zoomable waveform. Played portion in
+   ink, unplayed in line color. Under the waveform, every loop is a bar; loops that overlap in
+   time sit on separate rows (first-fit by start time, at most 4 rows). Tap a bar to activate
+   its loop. The active loop tints the waveform and carries two knobs, A and B, in a 48 dp
+   strip below the bars. Each knob is drawn 40 dp square; its touch area reaches 48 dp outward
+   from the edge, 24 dp inward and 36 dp up into the lane, so it can be grabbed from beside
+   the line it moves. Gestures: tap or one-finger drag = seek/scrub (manual, so it releases the
+   loop if it leaves it, same as desktop); drag a knob = resize that edge; two-finger pinch =
+   zoom around the focal point, with every marker keeping its time; tap a knob without
+   dragging = select that edge, which opens the nudge row. When a loop becomes active the lane
+   zooms to frame it with 25% context on each side. All time-to-pixel mapping is two functions
+   in `lanes.js` (`xOf`, `tOf`) over one view window.
+4. **Readout row** (48 dp): `m:ss / m:ss` mono, speed if not 1×, `Show all` while zoomed, loop
+   chip (name and range, tap = loop on/off; same semantics as the desktop loop-status button).
+5. **Nudge row** (48 dp, takes the readout row's place while an edge is selected, so no control
+   below it moves): `−1s  −0.1s  [A 1:04.2]  +0.1s  +1s` acting on the selected edge; tap the
+   center label to switch edges. Dismisses on tap outside.
+6. **Transport row** (72 dp): `−skip`, previous, play/pause (72 dp round, centered), next,
+   `+skip`. One row replaces the desktop's skip ladders.
+7. **Skip chooser** (48 dp): segmented `1s  3s  5s  10s`, the size of the two skip buttons.
+8. **Loop row** (48 dp): `Set A`, `Set B`, then quick-loop chips `last 5s`, `last 10s`,
+   `last 20s`. Set A with no active loop drops a pending start marker; Set B then creates and
+   activates the loop, named `loop N`. With an active loop, Set A / Set B move that loop's
+   start / end to the playhead. This is the fiddler's path: play, tap A, tap B.
+9. **Speed row** (48 dp): horizontally scrolling chips `1×  0.9  0.8  0.75  0.7  0.6  0.5` from
+   `slowRates`. Single active; tapping the active one returns to 1×. Each song keeps its own
+   speed (`rate` on its `library.json` entry) and gets it back when reopened.
+10. **Loops sheet**: a bottom sheet peeking 48 dp (handle, active loop name, loop count).
+    Expanded: the track's loops sorted by start, each row with color swatch, name, range,
+    length; tap to activate; swipe left to delete with undo snackbar; tap the pencil to open
+    the edit sheet (name, 8 swatches, delete).
 
-Landscape: timeline block takes the top half at full width; rows 6 to 8 collapse to two rows
-below it; the loops sheet becomes a right-side panel at ≥ 840 dp.
+Landscape: timeline block on top at full width; rows 6 to 9 fold into two rows below it
+(transport with the skip chooser, loop row with the speed row); the loops sheet becomes a
+right-side panel at ≥ 840 dp.
+
+**What a song remembers.** Everything lives on the song's `library.json` entry and is restored
+when the song is reopened, including after a restart: its loops, the active loop, the playback
+position and the speed. Zoom is per session. Named branches of a song (several independent sets
+of this state under one track) are post-MVP; the entry's flat shape moves under a `branches`
+map by an additive migration, and the UI reads the entry only through `player.entry`.
 
 ### 4.2 Song picker
 
