@@ -202,11 +202,11 @@ above 4.5:1 (see finding 10).
 
 Fleurons fill the empty space: a fiddle scroll over an empty screen, a vine under the last row
 of a list, and the same vine at rule size under a confirm dialog's title and the empty loops
-sheet's hint. A two-bay sprig of that vine fills the spare width of the Library and Songs title
-bars, the folder headers and the Loops bar, and is left out where the text needs the room. They
-are ornament only (no input, hidden from screen readers), drawn in the launcher icon's lines
-and arcs. On the Player screen only the Loops bar carries one. Confirm dialogs are
-centre-aligned.
+sheet's hint. A single scroll of that vine either side of a lozenge fills the spare width of
+the Library and Songs title bars, the folder headers and the Loops bar, and is left out where
+the text needs the room. They are ornament only (no input, hidden from screen readers), drawn
+in the launcher icon's lines and arcs. On the Player screen only the Loops bar carries one.
+Confirm dialogs are centre-aligned.
 
 ### 4.4 Feedback
 
