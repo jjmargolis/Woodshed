@@ -139,6 +139,8 @@ button { touch-action: manipulation; cursor: pointer; }
 .peek-label { align-items: center; }
 .sheet .empty { padding: 34px 32px 40px; }
 .sheet .fleuron { color: var(--ink-soft); }
+/* In the loops bar the sprig sits on the screen's centre line, under the grip. */
+.peek-label .fleuron.inline { position: absolute; left: 50%; top: calc(50% + 3px); transform: translate(-50%, -50%); container-type: normal; }
 
 /* ---- song picker ---- */
 .folder-row, .group {
@@ -195,19 +197,16 @@ button { touch-action: manipulation; cursor: pointer; }
 .nudge .edge { background: var(--panel); }
 
 .controls { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 8px var(--gutter) 10px; }
-.looprow { display: flex; gap: 6px; }
-.looprow > * { flex: 1 1 auto; padding: 0 6px; }
-.looprow .chip { font-size: 13px; }
-.segmented { display: flex; }
-.segmented .btn { flex: 1; font-size: 14px; }
-.segmented .btn + .btn { border-left: none; }
-.transport { display: flex; align-items: center; justify-content: space-between; height: 72px; }
-.transport .btn { height: 56px; width: 60px; padding: 0; }
+/* Every control row is the same five columns, so each button has one size and the rows line up
+   with the transport above them. */
+.row5, .transport { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.row5 > * { min-width: 0; height: var(--touch); padding: 0 2px; font-size: 13px; white-space: pre-line; line-height: 1.15; text-align: center; }
+.rowlabel { display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; }
+.transport { align-items: center; justify-items: center; height: 72px; }
+.transport .btn { height: 56px; width: 100%; min-width: 0; padding: 0; }
 .transport .skip { font-size: 14px; }
 .transport .play { width: 72px; height: 72px; border-radius: 50%; border-width: 2px; }
 .transport .play svg { width: 34px; height: 34px; }
-.speedrow { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); }
-.speedrow .chip { flex: none; min-width: 56px; }
 
 /* ---- loops sheet ---- */
 .sheet-host { position: absolute; inset: 0; pointer-events: none; }
@@ -290,7 +289,7 @@ button { touch-action: manipulation; cursor: pointer; }
   .readout, .nudge { grid-area: read; }
   .controls { grid-area: controls; align-self: center; gap: 6px; padding: 4px var(--gutter); border-left: 1px solid var(--line-soft); }
   .transport { height: 60px; }
-  .transport .btn { height: var(--touch); width: 56px; }
+  .transport .btn { height: var(--touch); }
   .transport .play { width: 60px; height: 60px; }
   .fleuron.centre svg { width: 96px; }
   .empty { padding-top: 24px; }
