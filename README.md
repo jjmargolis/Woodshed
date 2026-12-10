@@ -1,15 +1,49 @@
 # Woodshed
 
-Personal practice-along music player. Play a track, slow it down without changing pitch, loop
-the hard parts, keep time, keep your place, and control it with system-wide hotkeys while
-sheet music has focus. Electron, vanilla JS, Windows.
+This is my personal application for practicing music. I am learning by ear, and this app allows
+me to zoom in on each part and practice as I need to.
 
-See [PLAN.md](PLAN.md) for the roadmap and design decisions, and [SPEC.md](SPEC.md) for the
-engineering specification (architecture, data model, engine contract, invariants).
-The desktop build is frozen at tag `pc-baseline`; current work is the Android port on the
-`android` branch, planned in [ANDROID.md](ANDROID.md).
+<img src="docs/mobile-mvp/10-library-412.png" width="260" alt="Library: the songs picked for practice"> <img src="docs/mobile-mvp/60-player.png" width="260" alt="Player: waveform, time ruler, skip, loop and speed controls">
 
-## Status
+## What it does
+
+- Plays the recordings in a music folder on the phone, and shows only the songs picked for
+  practice.
+- Slows a tune to 0.9×, 0.8×, 0.7× or 0.6× at the same pitch.
+- Loops a passage: set A and B, or take the last 5, 10 or 20 seconds. Loops are named and
+  saved per song, and the wrap is sample-exact at any speed.
+- Zooms the timeline in on a passage so either edge of a loop can be placed finely.
+- Remembers each song's position, loops and active loop, and restores them on return.
+- Keeps playing with the screen locked, with play, pause and loop on the lock screen.
+
+## Two builds
+
+**Android** is the build in use: a Capacitor app around the shared Web Audio engine, written
+for and tested on one phone, a Galaxy S24 Ultra. [ANDROID.md](ANDROID.md) has the design, the
+decisions and the list of what is still unverified.
+
+**Windows desktop** (Electron) came first and is frozen at tag `pc-baseline`. It adds a
+metronome, a tempo map and system-wide hotkeys. [PLAN.md](PLAN.md) is its roadmap and
+[SPEC.md](SPEC.md) is the engineering specification that both builds share: architecture, data
+model, engine contract, invariants.
+
+## Build the Android app
+
+Each push to the `android` branch runs the "Build Android debug APK" workflow, which attaches a
+sideloadable `.apk` to its run. To build locally you need Node 24, JDK 21 and the Android SDK:
+
+```bash
+npm install
+npm run build:android
+cd android && ./gradlew assembleDebug
+```
+
+`npm run build:mobile` builds the phone UI alone for a desktop browser, over a small
+synthesized library, which is how the layout is worked on without a phone.
+
+The rest of this README describes the desktop build.
+
+## Desktop status
 
 Phases 1 and 2 are implemented: library browser, transport with skip / speed / quick-loop
 ladders, waveform timeline with named saved loops and a tempo-map lane, metronome with
@@ -17,7 +51,7 @@ pendulum, favorites, global rebindable hotkeys, session restore, waveform cache,
 autosaving persistence. Playlists/queue (the last Phase 2 item) and everything from Phase 3 on
 are not started.
 
-## Run
+## Run the desktop app
 
 Requires Node 20+ and npm. From the repo root:
 
@@ -99,7 +133,7 @@ The files carry a `schemaVersion`; `schema.js` holds the migrations that upgrade
 in place on load. Writes go to a `.tmp` file and are renamed into place. An unreadable file is
 moved aside as `*.corrupt-<timestamp>` and defaults are used.
 
-## Using it
+## Using the desktop app
 
 - Click a track to play it. Next/previous follow the list's current filter and sort. Search
   matches every word you type against name and folder; the star and loop buttons filter to
@@ -133,7 +167,7 @@ previous/next track, L toggle loop, [ and ] previous/next saved loop, F favorite
 T tap tempo, Ctrl+Alt+H hotkeys on/off. Speed hotkeys are unbound by default. Global bindings
 on bare keys like Space steal those keys from every other application while hotkeys are on.
 
-## Known limitations
+## Known desktop limitations
 
 - The time-stretch is a plain WSOLA; at 0.5× dense polyphonic passages sound a little
   smeared. Attack transients stay clear enough for practice.
@@ -141,15 +175,16 @@ on bare keys like Space steal those keys from every other application while hotk
   takes 10–20 seconds (the timeline shows "decoding…" over the cached waveform meanwhile).
   Later opens come from `data/pcm/`. Decoded audio costs roughly 10 MB per minute in memory,
   and the background waveform pass decodes each uncached track once.
-- MP3 only.
+- MP3 only on the desktop. The Android build also reads M4A.
 
 ## License
 
-Woodshed is released under the [MIT License](LICENSE). The icon and the fleurons are original
-work and carry the same license.
+Woodshed is free software under the [GNU General Public License](LICENSE), version 3 or any
+later version. Copyright (C) 2026 Jacob Margolis. It comes with no warranty. The icon and the
+fleurons are original work under the same license.
 
 Builds bundle two typefaces, Bitter and IBM Plex Mono, each under the SIL Open Font License 1.1.
 The Gradle wrapper in `android/gradle/wrapper/` is Apache-2.0.
 
 `android/app/debug.keystore` is a debug signing key with the stock Android password. It exists so
-each sideloaded build installs over the last one, and it signs debug builds only.
+each sideloaded build installs over the last one, and it protects nothing.
