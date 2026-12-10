@@ -142,3 +142,14 @@ on bare keys like Space steal those keys from every other application while hotk
   Later opens come from `data/pcm/`. Decoded audio costs roughly 10 MB per minute in memory,
   and the background waveform pass decodes each uncached track once.
 - MP3 only.
+
+## License
+
+Woodshed is released under the [MIT License](LICENSE). The icon and the fleurons are original
+work and carry the same license.
+
+Builds bundle two typefaces, Bitter and IBM Plex Mono, each under the SIL Open Font License 1.1.
+The Gradle wrapper in `android/gradle/wrapper/` is Apache-2.0.
+
+`android/app/debug.keystore` is a debug signing key with the stock Android password. It exists so
+each sideloaded build installs over the last one, and it signs debug builds only.

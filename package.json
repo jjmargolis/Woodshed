@@ -2,6 +2,7 @@
   "name": "woodshed",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Personal practice-along music player: play a track, loop the hard parts, don't lose your place.",
   "main": "src/platform/electron/main.js",
   "scripts": {
